@@ -46,9 +46,13 @@ const paid: {
   belowZero: string[] = [],
   // What the players had on offer as each of their turns started, summed over the game: units in their cities, those
   //  of them with a paid upgrade they could buy there, those offered the action, those they could pay for and keep what they keep,
-  //  and the most gold any had.
+  //  and the most gold any had; with the units the add-on's target rules upgrade at all, the most advances any
+  //  player knew, and the types in cities, by name.
   offers = {
     inCities: 0,
+    targets: 0,
+    mostAdvances: 0,
+    types: {} as { [name: string]: number },
     upgradable: 0,
     offered: 0,
     affordable: 0,
@@ -80,6 +84,9 @@ const watch = async (): Promise<void> => {
       '@civ-clone/core-player/Rules/TurnStart'
     ),
     { default: Effect } = await import('@civ-clone/core-rule/Effect'),
+    { upgradeTargetOf } = await import(
+      '@civ-clone/base-unit-upgrade/lib/upgradeTargets'
+    ),
     perform = UpgradeUnit.prototype.perform;
 
   defaultGame.rules.register(
@@ -95,6 +102,10 @@ const watch = async (): Promise<void> => {
         const gold = treasury?.value() ?? 0;
 
         offers.mostGold = Math.max(offers.mostGold, gold);
+        offers.mostAdvances = Math.max(
+          offers.mostAdvances,
+          defaultGame.playerResearch.getByPlayer(player).complete().length
+        );
 
         defaultGame.cities
           .getByPlayer(player)
@@ -104,7 +115,13 @@ const watch = async (): Promise<void> => {
             const upgrade = paidUpgradeOf(defaultGame, unit),
               action = upgradeFor(unit);
 
+            const Target = upgradeTargetOf(unit, defaultGame.rules),
+              name = typeNameOf(unit.constructor);
+
             offers.inCities++;
+            offers.targets +=
+              Target !== null && Target !== unit.sourceClass() ? 1 : 0;
+            offers.types[name] = (offers.types[name] ?? 0) + 1;
             offers.upgradable +=
               upgrade !== null && upgradesOn(defaultGame, unit, unit.tile())
                 ? 1

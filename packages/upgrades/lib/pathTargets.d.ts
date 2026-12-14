@@ -9,13 +9,16 @@ export type UnitType = typeof Unit;
 /** Each type's next step: `[From, To]`, read as a chain, so `[[A, B], [B, C]]` is A → B → C. */
 export type UpgradePaths = readonly (readonly [UnitType, UnitType])[];
 export interface PathTargetsRegistries {
-    playerResearchRegistry: PlayerResearchRegistry;
-    requirementRegistry: RequirementRegistry;
-    /** Whether an entry's rule is in play: a rule set can switch units going obsolete off. */
-    ruleRegistry: RuleRegistry;
+  playerResearchRegistry: PlayerResearchRegistry;
+  requirementRegistry: RequirementRegistry;
+  /** Whether an entry's rule is in play: a rule set can switch units going obsolete off. */
+  ruleRegistry: RuleRegistry;
 }
 /** The steps after `Type` along `paths`, in order, stopping before any it has already been through. */
-export declare const stepsAfter: (paths: UpgradePaths, Type: UnitType) => UnitType[];
+export declare const stepsAfter: (
+  paths: UpgradePaths,
+  Type: UnitType
+) => UnitType[];
 /**
  * What a unit of `player`'s upgrades to along `paths`: the first step after its type that its player can build. A step
  *  whose advance they don't know ends the search (nothing further along is theirs yet); a step that is already obsolete
@@ -23,14 +26,30 @@ export declare const stepsAfter: (paths: UpgradePaths, Type: UnitType) => UnitTy
  *  `requires` entry of the type's is met by the player's advances, and obsolete means an `obsoletedBy` entry of its is,
  *  while that entry's rule is in play.
  */
-export declare const pathTarget: (paths: UpgradePaths, Type: UnitType, player: Player, { playerResearchRegistry, requirementRegistry, ruleRegistry, }: PathTargetsRegistries) => UnitType | null;
+export declare const pathTarget: (
+  paths: UpgradePaths,
+  Type: UnitType,
+  player: Player,
+  {
+    playerResearchRegistry,
+    requirementRegistry,
+    ruleRegistry,
+  }: PathTargetsRegistries
+) => UnitType | null;
 /** An `UpgradeTarget` rule answering from `paths` (`pathTarget`), for the unit's own player. */
-export declare const pathTargets: (id: string, paths: UpgradePaths, registries: PathTargetsRegistries) => UpgradeTarget;
+export declare const pathTargets: (
+  id: string,
+  paths: UpgradePaths,
+  registries: PathTargetsRegistries
+) => UpgradeTarget;
 /** The paths as `upgradesTo` entries of the game's `requirements`, for the Civilopedia. No rule is made from them. */
-export declare const upgradesToEntries: (idPrefix: string, paths: UpgradePaths) => Requirement[];
+export declare const upgradesToEntries: (
+  idPrefix: string,
+  paths: UpgradePaths
+) => Requirement[];
 declare global {
-    interface RequirementRelationMap {
-        /** What a unit becomes when it's upgraded. Only says so: no rule is made from it. */
-        upgradesTo: true;
-    }
+  interface RequirementRelationMap {
+    /** What a unit becomes when it's upgraded. Only says so: no rule is made from it. */
+    upgradesTo: true;
+  }
 }
