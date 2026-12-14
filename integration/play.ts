@@ -335,6 +335,16 @@ const receivers = new Map<string, (data: any, meta?: any) => void>(),
         (wonder) =>
           typeNameOf(wonder.constructor as never) === 'LeonardosWorkshop'
       ).length,
+  // Every Leonardo's Workshop built in the game, standing or since lost with its city.
+  leonardosBuilt = (): number => {
+    const Workshop = defaultGame.availableCityBuildItems
+      .entries()
+      .find((Item) => typeNameOf(Item) === 'LeonardosWorkshop');
+
+    return Workshop === undefined
+      ? 0
+      : defaultGame.cityImprovements.getByType(Workshop as never, true).length;
+  },
   report = (what: object): void => {
     process.stdout.write(`\n${JSON.stringify(what)}\n`);
     process.exit(0);
@@ -459,6 +469,7 @@ new Game(
       forcedPlayer,
       afterTurn: await afterTurnOrder(),
       leonardos: leonardos(),
+      leonardosBuilt: leonardosBuilt(),
       addOns: written.addOns ?? null,
       inManifest: written.engine.plugins['@civ-clone/upgrades'] ?? null,
       uiPackages: (() => {
