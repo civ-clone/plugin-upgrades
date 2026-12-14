@@ -279,7 +279,9 @@ checks.forEach(([label, actual, expected]) => {
   process.stdout.write(
     `  ${set}: ${report.paid.length} paid upgrades, ${gold(report)} gold; ${
       report.leonardos
-    } Leonardo’s Workshop; upgrades by cause ${JSON.stringify(report.causes)}\n`
+    } Leonardo’s Workshop; upgrades by cause ${JSON.stringify(
+      report.causes
+    )}; at turns' starts ${JSON.stringify(report.offers)}\n`
   )
 );
 

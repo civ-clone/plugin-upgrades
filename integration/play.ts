@@ -43,7 +43,17 @@ const paid: {
   // Upgrades Leonardo's Workshop made, by `unit:upgraded`'s cause.
   causes: { [kind: string]: number } = {},
   // Treasuries seen below 0, as each turn starts.
-  belowZero: string[] = [];
+  belowZero: string[] = [],
+  // What the players had on offer as each of their turns started, summed over the game: units in their cities, those
+  //  of them with a paid upgrade they could buy there, those offered the action, those they had twice the price for,
+  //  and the most gold any had.
+  offers = {
+    inCities: 0,
+    upgradable: 0,
+    offered: 0,
+    affordable: 0,
+    mostGold: 0,
+  };
 
 engine.on('unit:upgraded', (...args: any[]): void => {
   const cause = args[3];
@@ -61,7 +71,8 @@ const watch = async (): Promise<void> => {
   const { default: UpgradeUnit } = await import(
       '@civ-clone/base-unit-action-upgrade/UpgradeUnit'
     ),
-    { goldOf, upgradesOn } = await import('@civ-clone/upgrades'),
+    { goldOf, paidUpgradeOf, upgradeFor, upgradesOn, AI_UPGRADE_RESERVE } =
+      await import('@civ-clone/upgrades'),
     { default: Veteran } = await import(
       '@civ-clone/base-unit-improvement-veteran/UnitImprovements/Veteran'
     ),
@@ -80,6 +91,30 @@ const watch = async (): Promise<void> => {
         if (treasury !== null && treasury.value() < 0) {
           belowZero.push(`${player.id()}@${turns}: ${treasury.value()}`);
         }
+
+        const gold = treasury?.value() ?? 0;
+
+        offers.mostGold = Math.max(offers.mostGold, gold);
+
+        defaultGame.cities
+          .getByPlayer(player)
+          .flatMap((city: any) => defaultGame.units.getByTile(city.tile()))
+          .filter((unit: any) => unit.player() === player)
+          .forEach((unit: any) => {
+            const upgrade = paidUpgradeOf(defaultGame, unit),
+              action = upgradeFor(unit);
+
+            offers.inCities++;
+            offers.upgradable +=
+              upgrade !== null && upgradesOn(defaultGame, unit, unit.tile())
+                ? 1
+                : 0;
+            offers.offered += action === null ? 0 : 1;
+            offers.affordable +=
+              action !== null && gold >= action.cost() * AI_UPGRADE_RESERVE
+                ? 1
+                : 0;
+          });
       })
     )
   );
@@ -284,6 +319,7 @@ new Game(
       paid,
       causes,
       belowZero,
+      offers,
       leonardos: leonardos(),
       addOns: written.addOns ?? null,
       inManifest: written.engine.plugins['@civ-clone/upgrades'] ?? null,
