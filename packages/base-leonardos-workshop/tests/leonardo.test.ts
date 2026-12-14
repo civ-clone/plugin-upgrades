@@ -31,6 +31,8 @@ import Player from '@civ-clone/core-player/Player';
 import PlayerResearch from '@civ-clone/core-science/PlayerResearch';
 import Unit from '@civ-clone/core-unit/Unit';
 import Veteran from '@civ-clone/base-unit-improvement-veteran/UnitImprovements/Veteran';
+import Promotion from '@civ-clone/core-unit-promotion/Promotion';
+import PromotionsRevoked from '@civ-clone/core-unit-promotion/Rules/PromotionsRevoked';
 import World from '@civ-clone/core-world/World';
 import { expect } from 'chai';
 import { Game as CoreGame } from '@civ-clone/core-game';
@@ -141,6 +143,36 @@ describe("Leonardo's Workshop", (): void => {
       events,
     };
   };
+
+  it("takes veteran status away through core-unit-promotion's revokePromotions, in the game's own rules", async (): Promise<void> => {
+    const { game, players, research, unit, complete } = await setUp(),
+      spearman = unit(Spearman, players[0], true),
+      revoked: [Unit, string[], boolean][] = [];
+
+    game.rules.register(
+      new PromotionsRevoked(
+        new Effect(
+          (
+            revokedFrom: Unit,
+            promotions: Promotion[],
+            everything: boolean
+          ): void => {
+            revoked.push([
+              revokedFrom,
+              promotions.map((promotion) => promotion.constructor.name),
+              everything,
+            ]);
+          }
+        )
+      )
+    );
+
+    research(players[0]).addAdvance(Feudalism);
+
+    complete();
+
+    expect(revoked).to.deep.equal([[spearman, ['Veteran'], false]]);
+  });
 
   it('upgrades every eligible unit of its owner when completed, taking away veteran status', async (): Promise<void> => {
     const { players, research, unit, isVeteran, complete, events } =
