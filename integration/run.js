@@ -260,16 +260,16 @@ const checks = [
     true,
   ],
   [
-    'Leonardo’s Workshop is built in each game played with it',
+    'Leonardo’s Workshop is built in each game played with it, standing at the end or since lost with its city',
     [ticked, ...otherSets.map(([, report]) => report)].every(
-      ({ leonardos }) => leonardos > 0
+      ({ leonardosBuilt }) => leonardosBuilt > 0
     ),
     true,
   ],
   [
     'Leonardo’s Workshop, where it is built, upgrades with the Wonder as the cause',
     [ticked, ...otherSets.map(([, report]) => report)]
-      .filter(({ leonardos }) => leonardos > 0)
+      .filter(({ leonardosBuilt }) => leonardosBuilt > 0)
       .every(({ causes }) => (causes['wonder:LeonardosWorkshop'] ?? 0) > 0),
     true,
   ],
@@ -311,8 +311,10 @@ checks.forEach(([label, actual, expected]) => {
     })} gold; ${
       report.paid.length - unforced(report).length
     } by the one given it); ${
+      report.leonardosBuilt
+    } Leonardo’s Workshop built (${
       report.leonardos
-    } Leonardo’s Workshop; upgrades by cause ${JSON.stringify(
+    } standing at the end); upgrades by cause ${JSON.stringify(
       report.causes
     )}; at turns' starts ${JSON.stringify(
       report.offers
