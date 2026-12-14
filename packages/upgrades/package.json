@@ -1,0 +1,41 @@
+{
+  "name": "@civ-clone/upgrades",
+  "version": "0.1.0",
+  "description": "Upgrades for any civ-clone game, ticked in New Game's Rules section: pay gold to make a unit its newer type in your own territory (or in or beside one of your cities), keeping its veteran status and ending its turn; computer players do it too. Leonardo's Workshop comes with it.",
+  "main": "index.js",
+  "repository": "git@github.com:civ-clone/plugin-upgrades.git",
+  "author": "dom111 <dom111@users.noreply.github.com>",
+  "license": "MIT",
+  "keywords": [
+    "typescript",
+    "civilization",
+    "civ-clone-plugin"
+  ],
+  "civ-clone": {
+    "addOn": {
+      "id": "upgrades"
+    },
+    "importsOnly": [
+      "@civ-clone/core-territory"
+    ]
+  },
+  "peerDependencies": {
+    "@civ-clone/base-city-yield-gold": "^0.1.1",
+    "@civ-clone/base-unit-action-upgrade": "^0.1.0",
+    "@civ-clone/base-unit-upgrade": "^0.2.1",
+    "@civ-clone/core-city": "^0.1.28",
+    "@civ-clone/core-city-build": "^0.1.27",
+    "@civ-clone/core-game": "^0.1.20",
+    "@civ-clone/core-player": "^0.1.10",
+    "@civ-clone/core-requirement": "^0.1.3",
+    "@civ-clone/core-rule": "^0.1.12",
+    "@civ-clone/core-science": "^0.1.11",
+    "@civ-clone/core-strategy": "^0.1.6",
+    "@civ-clone/core-strategy-ai-client": "^0.1.3",
+    "@civ-clone/core-territory": "^0.1.2",
+    "@civ-clone/core-treasury": "^0.1.10",
+    "@civ-clone/core-unit": "^0.1.33",
+    "@civ-clone/core-world": "^0.1.27",
+    "@civ-clone/leonardos-workshop": "^0.1.0"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "@civ-clone/upgrades-civ1",
+  "version": "0.1.0",
+  "description": "What Civilization's units upgrade to in a civ-clone game with Upgrades, keeping their roles: Warriors to Spearmen to Musketmen, Horsemen to Knights to Tanks, and so on. Part of any game that has both, and of no other.",
+  "main": "index.js",
+  "repository": "git@github.com:civ-clone/plugin-upgrades.git",
+  "author": "dom111 <dom111@users.noreply.github.com>",
+  "license": "MIT",
+  "keywords": [
+    "typescript",
+    "civilization",
+    "civ-clone-plugin"
+  ],
+  "civ-clone": {
+    "when": [
+      "@civ-clone/upgrades",
+      "@civ-clone/civ1-unit"
+    ]
+  },
+  "peerDependencies": {
+    "@civ-clone/base-leonardos-workshop": "^0.1.0",
+    "@civ-clone/civ1-unit": "*",
+    "@civ-clone/core-game": "^0.1.20",
+    "@civ-clone/core-rule": "^0.1.12",
+    "@civ-clone/core-unit": "^0.1.33",
+    "@civ-clone/upgrades": "^0.1.0"
+  }
+}
