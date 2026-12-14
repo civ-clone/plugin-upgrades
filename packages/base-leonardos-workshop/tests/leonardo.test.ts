@@ -174,6 +174,27 @@ describe("Leonardo's Workshop", (): void => {
     expect(revoked).to.deep.equal([[spearman, ['Veteran'], false]]);
   });
 
+  it('leaves any other promotion a unit has', async (): Promise<void> => {
+    class Drilled extends Promotion {}
+
+    const { game, players, research, unit, isVeteran, complete } =
+        await setUp(),
+      spearman = unit(Spearman, players[0], true);
+
+    game.unitImprovements.register(new Drilled(spearman));
+    research(players[0]).addAdvance(Feudalism);
+
+    complete();
+
+    expect(spearman instanceof Pikeman).true;
+    expect(isVeteran(spearman)).false;
+    expect(
+      game.unitImprovements
+        .getByUnit(spearman)
+        .some((improvement) => improvement instanceof Drilled)
+    ).true;
+  });
+
   it('upgrades every eligible unit of its owner when completed, taking away veteran status', async (): Promise<void> => {
     const { players, research, unit, isVeteran, complete, events } =
         await setUp(),
