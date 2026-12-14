@@ -232,6 +232,11 @@ const checks = [
     paidChecks(report),
     paidExpected,
   ]),
+  ...[[ticked.set, ticked], ...otherSets].map(([set, report]) => [
+    `on ${set}, once every advance is known, units in cities can be upgraded for gold`,
+    report.allKnown.upgradable > 0,
+    true,
+  ]),
   [
     'computer players pay for upgrades, in the games played',
     [ticked, ...otherSets.map(([, report]) => report)].some(
@@ -281,7 +286,9 @@ checks.forEach(([label, actual, expected]) => {
       report.leonardos
     } Leonardo’s Workshop; upgrades by cause ${JSON.stringify(
       report.causes
-    )}; at turns' starts ${JSON.stringify(report.offers)}\n`
+    )}; at turns' starts ${JSON.stringify(
+      report.offers
+    )}; with every advance ${JSON.stringify(report.allKnown)}\n`
   )
 );
 

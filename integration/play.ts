@@ -327,6 +327,36 @@ new Game(
 
     writeFileSync(file, JSON.stringify(written));
 
+    // Once the game is saved, every player is given every advance, and the units in their cities are asked again what
+    //  they upgrade to for gold: in a short game no one may know the advance that makes a unit obsolete.
+    const allKnown = { units: 0, upgradable: 0 };
+
+    if (scenario === 'ticked') {
+      const { paidUpgradeOf, upgradesOn } = await import('@civ-clone/upgrades');
+
+      defaultGame.players.entries().forEach((player: any) => {
+        const research = defaultGame.playerResearch.getByPlayer(player);
+
+        defaultGame.advances
+          .entries()
+          .filter((Advance: any) => !research.completed(Advance))
+          .forEach((Advance: any) => research.addAdvance(Advance));
+
+        defaultGame.cities
+          .getByPlayer(player)
+          .flatMap((city: any) => defaultGame.units.getByTile(city.tile()))
+          .filter((unit: any) => unit.player() === player)
+          .forEach((unit: any) => {
+            allKnown.units++;
+            allKnown.upgradable +=
+              paidUpgradeOf(defaultGame, unit) !== null &&
+              upgradesOn(defaultGame, unit, unit.tile())
+                ? 1
+                : 0;
+          });
+      });
+    }
+
     report({
       offered: (offered.addOns ?? []).map(({ id }: { id: string }) => id),
       offeredFor:
@@ -337,6 +367,7 @@ new Game(
       causes,
       belowZero,
       offers,
+      allKnown,
       leonardos: leonardos(),
       addOns: written.addOns ?? null,
       inManifest: written.engine.plugins['@civ-clone/upgrades'] ?? null,
