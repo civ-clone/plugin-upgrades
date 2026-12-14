@@ -96,7 +96,7 @@ const watch = async (): Promise<void> => {
 
   // Leonardo's Workshop built in the first city of the first player who has one, once `LEONARDO_TURN` has come, as a
   //  city builds it: its advance, and its cost put into the build, which then completes. With the advances that make
-  //  the first units obsolete, so that it has some to upgrade there and then.
+  //  the first units obsolete and a Warrior in the city, so that it has one to upgrade there and then.
   const forceLeonardo = (player: any): void => {
     const Wonder = defaultGame.availableCityBuildItems
         .entries()
@@ -124,11 +124,23 @@ const watch = async (): Promise<void> => {
       )
       .forEach((Advance: any) => research.addAdvance(Advance));
 
+    // And a Warrior in the city, which those advances make obsolete, whatever the player has kept of their first
+    //  units.
+    const Warrior = defaultGame.availableCityBuildItems
+      .entries()
+      .find((Item: any) => typeNameOf(Item) === 'Warrior') as any;
+
+    if (Warrior !== undefined) {
+      defaultGame.units.register(
+        new Warrior(city, player, city.tile(), defaultGame.rules)
+      );
+    }
+
     cityBuild.build(Wonder as never);
     cityBuild.progress().add(cityBuild.cost().value(), 'upgrades-integration');
     cityBuild.check();
 
-    forced = `${typeNameOf(player.civilization?.() ?? player)}@${turns}`;
+    forced = `${player.id()}@${turns}`;
   };
 
   defaultGame.rules.register(
