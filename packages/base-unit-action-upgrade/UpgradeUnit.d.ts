@@ -8,12 +8,19 @@ import Unit from '@civ-clone/core-unit/Unit';
  *  `cost` and `target`, so it can say what the upgrade costs and what the unit becomes.
  */
 export declare class UpgradeUnit extends Action {
-    private _cost;
-    private _target;
-    constructor(from: Tile, to: Tile, unit: Unit, target: typeof Unit, cost: number, ruleRegistry?: RuleRegistry);
-    cost(): number;
-    target(): typeof Unit;
-    forUnit(unit: Unit): Action;
-    perform(): void;
+  private _cost;
+  private _target;
+  constructor(
+    from: Tile,
+    to: Tile,
+    unit: Unit,
+    target: typeof Unit,
+    cost: number,
+    ruleRegistry?: RuleRegistry
+  );
+  cost(): number;
+  target(): typeof Unit;
+  forUnit(unit: Unit): Action;
+  perform(): void;
 }
 export default UpgradeUnit;

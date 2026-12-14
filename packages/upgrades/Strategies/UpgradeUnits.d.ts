@@ -14,11 +14,16 @@ export declare const upgradeFor: (unit: Unit) => UpgradeUnit | null;
  *  the unit's turn, which a unit holding a city loses nothing by.
  */
 export declare class UpgradeUnits extends Strategy {
-    private _cities;
-    private _treasuries;
-    private _units;
-    constructor(ruleRegistry: RuleRegistry, cities: CityRegistry, units: UnitRegistry, treasuries: PlayerTreasuryRegistry);
-    handles(action: PlayerAction): boolean;
-    attempt(action: PlayerAction): boolean;
+  private _cities;
+  private _treasuries;
+  private _units;
+  constructor(
+    ruleRegistry: RuleRegistry,
+    cities: CityRegistry,
+    units: UnitRegistry,
+    treasuries: PlayerTreasuryRegistry
+  );
+  handles(action: PlayerAction): boolean;
+  attempt(action: PlayerAction): boolean;
 }
 export default UpgradeUnits;
