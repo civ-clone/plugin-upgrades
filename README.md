@@ -13,7 +13,7 @@ and Leonardo's Workshop, which comes with it.
   5 (`80 + 3 × (difference in shields)`). A typical upgrade costs about half as much as buying the new unit outright
   in a city that has put nothing towards it.
 - Computer players upgrade their units in their cities as each turn starts, strongest defender first: at most two a
-  turn, and only while their treasury holds at least twice the price.
+  turn, and only while their treasury holds the price and 25 gold more.
 - Leonardo's Workshop: 400 shields, after Invention, obsolete once anyone has the Automobile. When it's built or taken,
   and each time its owner gains an advance, every one of their units that can be upgraded is upgraded for nothing, and
   loses its veteran status, as civ-clone's Civ2 sets have always had it. It is Civ2's own Wonder: civ-clone's Civ2

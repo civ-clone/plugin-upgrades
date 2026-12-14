@@ -19,7 +19,7 @@ const upgradeFor = (unit) => {
 exports.upgradeFor = upgradeFor;
 /**
  * Before each of its turns, a computer player pays to upgrade up to `AI_UPGRADES_A_TURN` of its units standing in its
- *  cities, the strongest defenders first, while it has `AI_UPGRADE_RESERVE` times the price in gold. An upgrade ends
+ *  cities, the strongest defenders first, while it has the price and `AI_UPGRADE_KEEP` more in gold. An upgrade ends
  *  the unit's turn, which a unit holding a city loses nothing by.
  */
 class UpgradeUnits extends Strategy_1.default {
@@ -52,7 +52,7 @@ class UpgradeUnits extends Strategy_1.default {
             }
             const upgrade = (0, exports.upgradeFor)(unit);
             if (upgrade === null ||
-                treasury.value() < upgrade.cost() * numbers_1.AI_UPGRADE_RESERVE) {
+                treasury.value() < upgrade.cost() + numbers_1.AI_UPGRADE_KEEP) {
                 continue;
             }
             unit.action(upgrade);

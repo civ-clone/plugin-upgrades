@@ -16,8 +16,12 @@ export const UPGRADE_COST_EXPONENT = 1;
 /** What the price is rounded to, and the least it can be. */
 export const UPGRADE_COST_ROUNDING = 5;
 
-/** A computer player pays for an upgrade only while it has this many times the price in gold. */
-export const AI_UPGRADE_RESERVE = 2;
+/**
+ * The gold a computer player keeps after paying for an upgrade: it pays only while it has the price and this much
+ *  more. Computer players spend their gold as it comes, so one that waited for more than this would hardly ever
+ *  upgrade (twice the price saw no upgrade at all in 100-turn games on a small map).
+ */
+export const AI_UPGRADE_KEEP = 25;
 
 /** The most units a computer player pays to upgrade in a turn. */
 export const AI_UPGRADES_A_TURN = 2;

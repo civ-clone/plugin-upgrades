@@ -45,7 +45,7 @@ const paid: {
   // Treasuries seen below 0, as each turn starts.
   belowZero: string[] = [],
   // What the players had on offer as each of their turns started, summed over the game: units in their cities, those
-  //  of them with a paid upgrade they could buy there, those offered the action, those they had twice the price for,
+  //  of them with a paid upgrade they could buy there, those offered the action, those they could pay for and keep what they keep,
   //  and the most gold any had.
   offers = {
     inCities: 0,
@@ -71,7 +71,7 @@ const watch = async (): Promise<void> => {
   const { default: UpgradeUnit } = await import(
       '@civ-clone/base-unit-action-upgrade/UpgradeUnit'
     ),
-    { goldOf, paidUpgradeOf, upgradeFor, upgradesOn, AI_UPGRADE_RESERVE } =
+    { goldOf, paidUpgradeOf, upgradeFor, upgradesOn, AI_UPGRADE_KEEP } =
       await import('@civ-clone/upgrades'),
     { default: Veteran } = await import(
       '@civ-clone/base-unit-improvement-veteran/UnitImprovements/Veteran'
@@ -111,7 +111,7 @@ const watch = async (): Promise<void> => {
                 : 0;
             offers.offered += action === null ? 0 : 1;
             offers.affordable +=
-              action !== null && gold >= action.cost() * AI_UPGRADE_RESERVE
+              action !== null && gold >= action.cost() + AI_UPGRADE_KEEP
                 ? 1
                 : 0;
           });

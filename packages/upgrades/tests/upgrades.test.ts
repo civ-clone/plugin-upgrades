@@ -179,7 +179,7 @@ describe('paid upgrades', (): void => {
     expect(paidUpgradeOf(game, horseman)!.Target).to.equal(Tank);
   });
 
-  it('are bought by a computer player for units in its cities, while it has twice the price', async (): Promise<void> => {
+  it('are bought by a computer player for units in its cities, while it has the price and some to spare', async (): Promise<void> => {
     const { game, player, research, treasury, unit } = await setUp(),
       units = [unit(Warrior), unit(Warrior), unit(Warrior)],
       strategy = game.strategies
@@ -193,8 +193,13 @@ describe('paid upgrades', (): void => {
     expect(units.filter((unit) => unit instanceof Spearman).length).to.equal(2);
     expect(treasury.value()).to.equal(180);
 
-    treasury.set(200);
+    treasury.set(134);
 
     expect(strategy.attempt(new BeforeTurn(player, player))).false;
+
+    treasury.set(135);
+
+    expect(strategy.attempt(new BeforeTurn(player, player))).true;
+    expect(treasury.value()).to.equal(25);
   });
 });

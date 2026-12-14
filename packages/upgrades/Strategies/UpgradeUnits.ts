@@ -1,4 +1,4 @@
-import { AI_UPGRADES_A_TURN, AI_UPGRADE_RESERVE } from '../numbers';
+import { AI_UPGRADES_A_TURN, AI_UPGRADE_KEEP } from '../numbers';
 import BeforeTurn from '@civ-clone/core-strategy-ai-client/PlayerActions/BeforeTurn';
 import { CityRegistry } from '@civ-clone/core-city/CityRegistry';
 import Player from '@civ-clone/core-player/Player';
@@ -21,7 +21,7 @@ export const upgradeFor = (unit: Unit): UpgradeUnit | null =>
 
 /**
  * Before each of its turns, a computer player pays to upgrade up to `AI_UPGRADES_A_TURN` of its units standing in its
- *  cities, the strongest defenders first, while it has `AI_UPGRADE_RESERVE` times the price in gold. An upgrade ends
+ *  cities, the strongest defenders first, while it has the price and `AI_UPGRADE_KEEP` more in gold. An upgrade ends
  *  the unit's turn, which a unit holding a city loses nothing by.
  */
 export class UpgradeUnits extends Strategy {
@@ -77,7 +77,7 @@ export class UpgradeUnits extends Strategy {
 
       if (
         upgrade === null ||
-        treasury.value() < upgrade.cost() * AI_UPGRADE_RESERVE
+        treasury.value() < upgrade.cost() + AI_UPGRADE_KEEP
       ) {
         continue;
       }
