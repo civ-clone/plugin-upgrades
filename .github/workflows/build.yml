@@ -37,9 +37,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: civ-clone/web-renderer
-          # The branch with Upgrades' seams and the Civ2 sets taking Leonardo's Workshop from this plugin, until it's
-          #  merged: then this goes.
-          ref: upgrades-civ2-leonardo
           path: web-renderer
       - uses: pnpm/action-setup@v4
         with:
