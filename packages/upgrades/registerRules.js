@@ -89,7 +89,8 @@ const register = (game) => {
         const { Target, cost } = (0, exports.paidUpgradeOf)(game, unit);
         return new UpgradeUnit_1.default(from, to, unit, Target, cost, game.rules);
     })), new UpgradeCost_1.default('upgrades:unit/upgrade-cost', new Effect_1.default((unit, Target) => (0, cost_1.upgradePrice)((0, cost_1.shieldCost)(unit.sourceClass(), game.rules), (0, cost_1.shieldCost)(Target, game.rules)))), new CanUpgradeHere_1.default('upgrades:unit/can-upgrade-here', new Effect_1.default((unit, tile) => (0, exports.upgradesOn)(game, unit, tile))), 
-    // Paying: only for the upgrade on offer now, at its price, from gold the player has.
+    // Paying: only for the upgrade on offer now, at its price, from gold the player has, for a unit with moves left that
+    //  isn't aboard a ship, where it may be bought.
     new BuyUpgrade_1.default('upgrades:unit/buy-upgrade', new Effect_1.default((unit, Target, cost) => {
         const treasury = (0, gold_1.goldOf)(game.playerTreasuries, unit.player()), offered = (0, exports.paidUpgradeOf)(game, unit);
         if (treasury === null ||
@@ -98,6 +99,7 @@ const register = (game) => {
             offered.Target !== Target ||
             offered.cost !== cost ||
             unit.moves().value() <= 0 ||
+            game.transports.hasUnit(unit) ||
             !(0, CanUpgradeHere_1.canUpgradeHere)(unit, unit.tile(), game.rules)) {
             return;
         }

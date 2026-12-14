@@ -36,7 +36,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.withPriority = exports.register = exports.hasLeonardosWorkshop = exports.leonardosWorkshop = exports.LeonardosWorkshop = void 0;
+exports.withPriority = exports.register = exports.hasLeonardosWorkshop = exports.leonardosWorkshop = exports.leonardosWorkshopTargetOf = exports.LeonardosWorkshopTarget = exports.LeonardosWorkshop = void 0;
 const Requirement_1 = require("@civ-clone/core-requirement/Requirement");
 const numbers_1 = require("./numbers");
 const wonderUpgradeRules_1 = require("@civ-clone/base-unit-upgrade/lib/wonderUpgradeRules");
@@ -48,6 +48,7 @@ const Effect_1 = __importDefault(require("@civ-clone/core-rule/Effect"));
 const BuildCost_1 = require("@civ-clone/core-city-build/Rules/BuildCost");
 const LeonardosWorkshop_1 = __importDefault(require("@civ-clone/base-wonder-leonardosworkshop/LeonardosWorkshop"));
 exports.LeonardosWorkshop = LeonardosWorkshop_1.default;
+const Rule_1 = __importDefault(require("@civ-clone/core-rule/Rule"));
 const upgradeUnits_1 = require("@civ-clone/base-unit-upgrade/lib/upgradeUnits");
 const Veteran_1 = __importDefault(require("@civ-clone/base-unit-improvement-veteran/UnitImprovements/Veteran"));
 const buildRules_1 = require("@civ-clone/base-wonder/lib/buildRules");
@@ -56,13 +57,36 @@ const hasWonder_1 = require("@civ-clone/base-wonder/lib/hasWonder");
 const upgradeTargets_1 = require("@civ-clone/base-unit-upgrade/lib/upgradeTargets");
 const UpgradeCause_1 = require("@civ-clone/base-unit-upgrade/lib/UpgradeCause");
 /**
+ * What Leonardo's Workshop makes `unit` into, where a rule set's answer differs from its `UpgradeTarget` rules': a
+ *  set whose paid upgrades go to the furthest unit along a path, while the Wonder, as Civilization II's, takes only an
+ *  obsolete unit one step (upgrades-civ1). The first answer that isn't `null`, by priority, wins.
+ */
+class LeonardosWorkshopTarget extends Rule_1.default {
+}
+exports.LeonardosWorkshopTarget = LeonardosWorkshopTarget;
+/**
+ * What Leonardo's Workshop makes `unit` into: the `LeonardosWorkshopTarget` rules' answer, where the game has any,
+ *  and otherwise the `UpgradeTarget` rules' (`upgradeTargetOf`), as for Civilization II, whose table already takes
+ *  only an obsolete unit, one step.
+ */
+const leonardosWorkshopTargetOf = (unit, ruleRegistry) => {
+    var _a;
+    return ruleRegistry.get(LeonardosWorkshopTarget).length === 0
+        ? (0, upgradeTargets_1.upgradeTargetOf)(unit, ruleRegistry)
+        : (_a = ruleRegistry
+            .process(LeonardosWorkshopTarget, unit)
+            .find((Target) => typeof Target === 'function')) !== null && _a !== void 0 ? _a : null;
+};
+exports.leonardosWorkshopTargetOf = leonardosWorkshopTargetOf;
+/**
  * Leonardo's Workshop, as Civilization II's (OpenCiv2 `civ_leonardo_upgrade` and its three callers): while its player
  *  holds it and nobody knows Automobile, each of their units with an upgrade becomes it, all at once, one step each, in
  *  the order the game holds them, after each advance they're given, when it's completed, and for the captor when its
  *  city is taken. Each upgrade loses the unit its veteran status, and is announced once.
  *
- * What a unit becomes is the `UpgradeTarget` rules' answer (base-unit-upgrade's `upgradeTargetOf`): the rule set's own,
- *  such as Civilization II's unit table, so a unit can become its own type, as in the original (it loses its veteran
+ * What a unit becomes is `leonardosWorkshopTargetOf`'s answer: the `LeonardosWorkshopTarget` rules' where a rule set
+ *  has them, and otherwise the `UpgradeTarget` rules' (base-unit-upgrade's `upgradeTargetOf`), such as Civilization
+ *  II's unit table, so a unit can become its own type, as in the original (it loses its veteran
  *  status and nothing else). Each is upgraded in place by base-unit-upgrade's `upgradeUnit`, with the cause
  *  `{ kind: 'wonder', Wonder: LeonardosWorkshop }`.
  */
@@ -74,7 +98,7 @@ const leonardosWorkshop = (game, { prefix = 'leonardos-workshop', cost = numbers
             // A copy: a rule may change the registry.
             .slice()
             .flatMap((unit) => {
-            const Target = (0, upgradeTargets_1.upgradeTargetOf)(unit, game.rules);
+            const Target = (0, exports.leonardosWorkshopTargetOf)(unit, game.rules);
             return Target === null
                 ? []
                 : [

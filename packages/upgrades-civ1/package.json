@@ -18,8 +18,11 @@
     ]
   },
   "peerDependencies": {
+    "@civ-clone/base-leonardos-workshop": "^0.1.0",
     "@civ-clone/civ1-unit": "*",
     "@civ-clone/core-game": "^0.1.20",
+    "@civ-clone/core-rule": "^0.1.12",
+    "@civ-clone/core-unit": "^0.1.33",
     "@civ-clone/upgrades": "^0.1.0"
   }
 }

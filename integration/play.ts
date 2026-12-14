@@ -17,9 +17,14 @@ import { typeNameOf } from '@civ-clone/core-data-object/DataObject';
 
 const [scenario, file] = process.argv.slice(2) as [string, string],
   TURNS = Number(process.env.UPGRADES_TURNS ?? 100),
-  SET = process.env.UPGRADES_SET ?? pluginSets.default;
+  SET = process.env.UPGRADES_SET ?? pluginSets.default,
+  // The turn the first player is given Leonardo's Workshop on, as soon as they have a city: no computer player builds
+  //  it in a short game on a small map, so its upgrades where it's built would go untried.
+  LEONARDO_TURN = Number(process.env.UPGRADES_LEONARDO_TURN ?? 10);
 
-let turns = 0;
+let turns = 0,
+  // Who was given Leonardo's Workshop, and when.
+  forced: string | null = null;
 
 engine.on('turn:start', (): void => {
   turns++;
@@ -75,7 +80,7 @@ const watch = async (): Promise<void> => {
   const { default: UpgradeUnit } = await import(
       '@civ-clone/base-unit-action-upgrade/UpgradeUnit'
     ),
-    { goldOf, paidUpgradeOf, upgradeFor, upgradesOn, AI_UPGRADE_KEEP } =
+    { goldOf, paidUpgradeOf, upgradeFor, upgradesOn, aiUpgradeReserve } =
       await import('@civ-clone/upgrades'),
     { default: Veteran } = await import(
       '@civ-clone/base-unit-improvement-veteran/UnitImprovements/Veteran'
@@ -89,10 +94,49 @@ const watch = async (): Promise<void> => {
     ),
     perform = UpgradeUnit.prototype.perform;
 
+  // Leonardo's Workshop built in the first city of the first player who has one, once `LEONARDO_TURN` has come, as a
+  //  city builds it: its advance, and its cost put into the build, which then completes. With the advances that make
+  //  the first units obsolete, so that it has some to upgrade there and then.
+  const forceLeonardo = (player: any): void => {
+    const Wonder = defaultGame.availableCityBuildItems
+        .entries()
+        .find((Item: any) => typeNameOf(Item) === 'LeonardosWorkshop'),
+      [city] = defaultGame.cities.getByPlayer(player);
+
+    if (
+      forced !== null ||
+      turns < LEONARDO_TURN ||
+      Wonder === undefined ||
+      city === undefined
+    ) {
+      return;
+    }
+
+    const research = defaultGame.playerResearch.getByPlayer(player),
+      cityBuild = defaultGame.cityBuilds.getByCity(city);
+
+    defaultGame.advances
+      .entries()
+      .filter((Advance: any) =>
+        ['Invention', 'BronzeWorking', 'Gunpowder', 'Feudalism'].includes(
+          typeNameOf(Advance)
+        )
+      )
+      .forEach((Advance: any) => research.addAdvance(Advance));
+
+    cityBuild.build(Wonder as never);
+    cityBuild.progress().add(cityBuild.cost().value(), 'upgrades-integration');
+    cityBuild.check();
+
+    forced = `${typeNameOf(player.civilization?.() ?? player)}@${turns}`;
+  };
+
   defaultGame.rules.register(
     new TurnStart(
       'upgrades-integration:player/turn-start/treasury',
       new Effect((player: any): void => {
+        forceLeonardo(player);
+
         const treasury = goldOf(defaultGame.playerTreasuries, player);
 
         if (treasury !== null && treasury.value() < 0) {
@@ -128,7 +172,12 @@ const watch = async (): Promise<void> => {
                 : 0;
             offers.offered += action === null ? 0 : 1;
             offers.affordable +=
-              action !== null && gold >= action.cost() + AI_UPGRADE_KEEP
+              action !== null &&
+              gold >=
+                action.cost() +
+                  aiUpgradeReserve(
+                    defaultGame.cities.getByPlayer(player).length
+                  )
                 ? 1
                 : 0;
           });
@@ -368,6 +417,7 @@ new Game(
       belowZero,
       offers,
       allKnown,
+      forcedLeonardo: forced,
       leonardos: leonardos(),
       addOns: written.addOns ?? null,
       inManifest: written.engine.plugins['@civ-clone/upgrades'] ?? null,

@@ -45,23 +45,16 @@ export const stepsAfter = (paths: UpgradePaths, Type: UnitType): UnitType[] => {
   return steps;
 };
 
-/**
- * What a unit of `player`'s upgrades to along `paths`: the furthest step after its type that its player can build and
- *  that isn't yet obsolete for them. A step they can't build yet is passed over, as is one already obsolete, so a
- *  Trireme becomes a Transport for a player who has Industrialization but not Navigation, and a Horseman isn't left
- *  behind once Knights are. Can build means each `requires` entry of the type's is met by the player's advances, and
- *  obsolete means an `obsoletedBy` entry of its is, while that entry's rule is in play.
- */
-export const pathTarget = (
-  paths: UpgradePaths,
-  Type: UnitType,
+// What `player` can build and what is obsolete for them, by the game's `requires` and `obsoletedBy` entries (an
+//  `obsoletedBy` entry only while its rule is in play: a rule set can switch units going obsolete off).
+const playerKnows = (
   player: Player,
   {
     playerResearchRegistry,
     requirementRegistry,
     ruleRegistry,
   }: PathTargetsRegistries
-): UnitType | null => {
+) => {
   const research = playerResearchRegistry.getByPlayer(player),
     known = (target: Target): boolean =>
       !isAdvance(target) || research.completed(target),
@@ -69,14 +62,16 @@ export const pathTarget = (
       const rule = ruleRegistry.getById(entry.id);
 
       return rule === null || rule.enabled();
-    },
-    buildable = (Step: UnitType): boolean =>
+    };
+
+  return {
+    buildable: (Type: UnitType): boolean =>
       requirementRegistry
-        .for(Step, 'requires')
+        .for(Type, 'requires')
         .every((entry: Requirement): boolean => met(entry, known)),
-    obsolete = (Step: UnitType): boolean =>
+    obsolete: (Type: UnitType): boolean =>
       requirementRegistry
-        .for(Step, 'obsoletedBy')
+        .for(Type, 'obsoletedBy')
         .some(
           (entry: Requirement): boolean =>
             inPlay(entry) &&
@@ -84,7 +79,23 @@ export const pathTarget = (
               entry,
               (target: Target): boolean => isAdvance(target) && known(target)
             )
-        );
+        ),
+  };
+};
+
+/**
+ * What a unit of `player`'s upgrades to for gold along `paths`: the furthest step after its type that its player can
+ *  build and that isn't yet obsolete for them, as Civilization V upgrades to the latest unit of a line. A step they
+ *  can't build yet is passed over, as is one already obsolete, so a Trireme becomes a Transport for a player who has
+ *  Industrialization but not Navigation, and a Horseman isn't left behind once Knights are.
+ */
+export const pathTarget = (
+  paths: UpgradePaths,
+  Type: UnitType,
+  player: Player,
+  registries: PathTargetsRegistries
+): UnitType | null => {
+  const { buildable, obsolete } = playerKnows(player, registries);
 
   return (
     stepsAfter(paths, Type)
@@ -92,6 +103,24 @@ export const pathTarget = (
       .find((Step: UnitType): boolean => buildable(Step) && !obsolete(Step)) ??
     null
   );
+};
+
+/**
+ * What Leonardo's Workshop makes a unit of `player`'s into along `paths`, as Civilization II's does: only a unit whose
+ *  type is obsolete for its player, and only one step, to the next along its path, once they can build it. A Warrior
+ *  isn't touched at Bronze Working; at Gunpowder it becomes a Spearman, and, the Spearman being obsolete too, a
+ *  Musketman after the next advance.
+ */
+export const obsoletePathTarget = (
+  paths: UpgradePaths,
+  Type: UnitType,
+  player: Player,
+  registries: PathTargetsRegistries
+): UnitType | null => {
+  const { buildable, obsolete } = playerKnows(player, registries),
+    [Next] = stepsAfter(paths, Type);
+
+  return Next !== undefined && obsolete(Type) && buildable(Next) ? Next : null;
 };
 
 /** An `UpgradeTarget` rule answering from `paths` (`pathTarget`), for the unit's own player. */

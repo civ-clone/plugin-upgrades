@@ -9,9 +9,29 @@ import Game from '@civ-clone/core-game/Game';
 import LeonardosWorkshop from '@civ-clone/base-wonder-leonardosworkshop/LeonardosWorkshop';
 import Player from '@civ-clone/core-player/Player';
 import Rule from '@civ-clone/core-rule/Rule';
+import { RuleRegistry } from '@civ-clone/core-rule/RuleRegistry';
+import Unit from '@civ-clone/core-unit/Unit';
 import { Upgrade } from '@civ-clone/base-unit-upgrade/lib/upgradeUnits';
 import Upgraded from '@civ-clone/base-unit-upgrade/lib/Rules/Upgraded';
 export { LeonardosWorkshop };
+/**
+ * What Leonardo's Workshop makes `unit` into, where a rule set's answer differs from its `UpgradeTarget` rules': a
+ *  set whose paid upgrades go to the furthest unit along a path, while the Wonder, as Civilization II's, takes only an
+ *  obsolete unit one step (upgrades-civ1). The first answer that isn't `null`, by priority, wins.
+ */
+export declare class LeonardosWorkshopTarget extends Rule<
+  [Unit],
+  typeof Unit | null
+> {}
+/**
+ * What Leonardo's Workshop makes `unit` into: the `LeonardosWorkshopTarget` rules' answer, where the game has any,
+ *  and otherwise the `UpgradeTarget` rules' (`upgradeTargetOf`), as for Civilization II, whose table already takes
+ *  only an obsolete unit, one step.
+ */
+export declare const leonardosWorkshopTargetOf: (
+  unit: Unit,
+  ruleRegistry: RuleRegistry
+) => typeof Unit | null;
 /** Where a rule goes among the others of its type: straight before or after the rule with this id (core-rule's `Before`, `After`). */
 export type Placement =
   | {
@@ -62,8 +82,9 @@ export interface LeonardosWorkshopPieces {
  *  the order the game holds them, after each advance they're given, when it's completed, and for the captor when its
  *  city is taken. Each upgrade loses the unit its veteran status, and is announced once.
  *
- * What a unit becomes is the `UpgradeTarget` rules' answer (base-unit-upgrade's `upgradeTargetOf`): the rule set's own,
- *  such as Civilization II's unit table, so a unit can become its own type, as in the original (it loses its veteran
+ * What a unit becomes is `leonardosWorkshopTargetOf`'s answer: the `LeonardosWorkshopTarget` rules' where a rule set
+ *  has them, and otherwise the `UpgradeTarget` rules' (base-unit-upgrade's `upgradeTargetOf`), such as Civilization
+ *  II's unit table, so a unit can become its own type, as in the original (it loses its veteran
  *  status and nothing else). Each is upgraded in place by base-unit-upgrade's `upgradeUnit`, with the cause
  *  `{ kind: 'wonder', Wonder: LeonardosWorkshop }`.
  */

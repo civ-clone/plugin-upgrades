@@ -104,7 +104,8 @@ export const register = (game: Game): void => {
         upgradesOn(game, unit, tile)
       )
     ),
-    // Paying: only for the upgrade on offer now, at its price, from gold the player has.
+    // Paying: only for the upgrade on offer now, at its price, from gold the player has, for a unit with moves left that
+    //  isn't aboard a ship, where it may be bought.
     new BuyUpgrade(
       'upgrades:unit/buy-upgrade',
       new Effect((unit: Unit, Target: UnitType, cost: number): void => {
@@ -118,6 +119,7 @@ export const register = (game: Game): void => {
           offered.Target !== Target ||
           offered.cost !== cost ||
           unit.moves().value() <= 0 ||
+          game.transports.hasUnit(unit) ||
           !canUpgradeHere(unit, unit.tile(), game.rules)
         ) {
           return;

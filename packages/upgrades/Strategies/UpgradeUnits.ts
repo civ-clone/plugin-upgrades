@@ -1,4 +1,4 @@
-import { AI_UPGRADES_A_TURN, AI_UPGRADE_KEEP } from '../numbers';
+import { AI_UPGRADES_A_TURN, aiUpgradeReserve } from '../numbers';
 import BeforeTurn from '@civ-clone/core-strategy-ai-client/PlayerActions/BeforeTurn';
 import { CityRegistry } from '@civ-clone/core-city/CityRegistry';
 import Player from '@civ-clone/core-player/Player';
@@ -24,7 +24,8 @@ export const upgradeFor = (unit: Unit): UpgradeUnit | null =>
 
 /**
  * Before each of its turns, a computer player pays to upgrade up to `AI_UPGRADES_A_TURN` of its units standing in its
- *  cities, the strongest defenders first, while it has the price and `AI_UPGRADE_KEEP` more in gold. An upgrade ends
+ *  cities, the strongest defenders first, while it has the price and its reserve more in gold (`aiUpgradeReserve`: the
+ *  spending reserve, which its end-of-turn purchases keep too, so neither eats into the other's). An upgrade ends
  *  the unit's turn, which a unit holding a city loses nothing by.
  */
 export class UpgradeUnits extends Strategy {
@@ -61,13 +62,15 @@ export class UpgradeUnits extends Strategy {
       return false;
     }
 
-    const candidates = this._cities
-      .getByPlayer(player)
-      .flatMap((city) => this._units.getByTile(city.tile()))
-      .filter((unit: Unit): boolean => unit.player() === player)
-      .sort(
-        (a: Unit, b: Unit): number => b.defence().value() - a.defence().value()
-      );
+    const cities = this._cities.getByPlayer(player),
+      reserve = aiUpgradeReserve(cities.length),
+      candidates = cities
+        .flatMap((city) => this._units.getByTile(city.tile()))
+        .filter((unit: Unit): boolean => unit.player() === player)
+        .sort(
+          (a: Unit, b: Unit): number =>
+            b.defence().value() - a.defence().value()
+        );
 
     let upgraded = 0;
 
@@ -91,7 +94,7 @@ export class UpgradeUnits extends Strategy {
 
       const cost = upgradeCost(unit, Target, this.ruleRegistry());
 
-      if (cost === null || treasury.value() < cost + AI_UPGRADE_KEEP) {
+      if (cost === null || treasury.value() < cost + reserve) {
         continue;
       }
 

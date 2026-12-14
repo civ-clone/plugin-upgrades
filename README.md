@@ -13,14 +13,20 @@ and Leonardo's Workshop, which comes with it.
   obsolete for them yet.
 - The price is shaped as Civilization V's: so much for each shield between the two units' costs, with a term on the new
   unit's own cost, raised to a power and rounded to 5, `(0.15d + 0.5t)^1.45` for a difference of d shields and a new
-  unit of t. Each upgrade costs 0.40 to 0.62 of buying the new unit outright in a city that has started on it but
+  unit of t. Each upgrade costs 0.40 to 0.64 of buying the new unit outright in a city that has started on it but
   has none of its shields yet (r²/20 + 2r for r shields, as Civ1 and Civ2 price it before doubling an empty box), 0.50
-  at the median: Warrior to Spearman 35 gold, Musketman to Rifleman 50, Knight to Tank 260.
+  at the median: Warrior to Spearman 35 gold, Musketman to Rifleman 50, Knight to Tank 260. One that passes over steps
+  costs less than taking them one at a time: Warrior to Mechanized Infantry is 145, against 270 for its four steps.
+- In the Civ1 sets a unit can be upgraded for gold as soon as its player can build the newer unit. In the Civ2 sets,
+  whose own table says what a unit becomes, only once the unit is obsolete for its player.
 - Computer players upgrade their units in their cities as each turn starts, strongest defender first: at most two a
-  turn, and only while their treasury holds the price and 25 gold more.
+  turn, and only while their treasury holds the price and their spending reserve more (30 gold and 10 a city, which
+  their end-of-turn purchases keep too).
 - Leonardo's Workshop: 400 shields, after Invention, obsolete once anyone has the Automobile. When it's built or taken,
   and each time its owner gains an advance, every one of their units that can be upgraded is upgraded for nothing, and
-  loses its veteran status, as civ-clone's Civ2 sets have always had it. It is Civ2's own Wonder: civ-clone's Civ2
+  loses its veteran status, as civ-clone's Civ2 sets have always had it. As Civ2's, it takes only a unit that is
+  obsolete for its owner, and only one step: in the Civ1 sets a Warrior is left alone at Bronze Working, becomes a
+  Spearman at Gunpowder, and a Musketman after the next advance. It is Civ2's own Wonder: civ-clone's Civ2
   sets take it from this plugin, so a Civ2 game is as it was, and in any other set it comes with the add-on.
 
 The paths, by set:

@@ -245,6 +245,13 @@ const checks = [
     true,
   ],
   [
+    'Leonardo’s Workshop is built in each game played with it',
+    [ticked, ...otherSets.map(([, report]) => report)].every(
+      ({ leonardos }) => leonardos > 0
+    ),
+    true,
+  ],
+  [
     'Leonardo’s Workshop, where it is built, upgrades with the Wonder as the cause',
     [ticked, ...otherSets.map(([, report]) => report)]
       .filter(({ leonardos }) => leonardos > 0)

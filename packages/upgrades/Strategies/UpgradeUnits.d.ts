@@ -10,7 +10,8 @@ import UpgradeUnit from '@civ-clone/base-unit-action-upgrade/UpgradeUnit';
 export declare const upgradeFor: (unit: Unit) => UpgradeUnit | null;
 /**
  * Before each of its turns, a computer player pays to upgrade up to `AI_UPGRADES_A_TURN` of its units standing in its
- *  cities, the strongest defenders first, while it has the price and `AI_UPGRADE_KEEP` more in gold. An upgrade ends
+ *  cities, the strongest defenders first, while it has the price and its reserve more in gold (`aiUpgradeReserve`: the
+ *  spending reserve, which its end-of-turn purchases keep too, so neither eats into the other's). An upgrade ends
  *  the unit's turn, which a unit holding a city loses nothing by.
  */
 export declare class UpgradeUnits extends Strategy {

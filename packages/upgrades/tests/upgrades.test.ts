@@ -2,6 +2,7 @@ import {
   Automobile,
   BronzeWorking,
   Chivalry,
+  Conscription,
   Industrialization,
 } from '@civ-clone/civ1-science/Advances';
 import {
@@ -9,6 +10,7 @@ import {
   Knight,
   Musketman,
   Spearman,
+  Swordman,
   Tank,
   Transport,
   Trireme,
@@ -38,8 +40,8 @@ import World from '@civ-clone/core-world/World';
 import buildCost from '@civ-clone/civ1-unit/Rules/City/buildCost';
 import civ1Paths from '@civ-clone/upgrades-civ1/paths';
 import { expect } from 'chai';
-import { pathTargets } from '../lib/pathTargets';
-import { upgradePrice } from '../lib/cost';
+import { pathTargets, stepsAfter } from '../lib/pathTargets';
+import { shieldCost, upgradePrice } from '../lib/cost';
 
 const setUp = async () => {
   const game = new Game(),
@@ -101,6 +103,37 @@ const upgradeOf = (unit: Unit): UpgradeUnit | null =>
     | undefined) ?? null;
 
 describe('paid upgrades', (): void => {
+  it('price every Civ1 upgrade, steps passed over included, at 0.40 to 0.65 of buying the new unit', (): void => {
+    // r²/20 + 2r, for a city that has started on the unit with all r shields still to find.
+    const buy = (shields: number): number =>
+        Math.floor(shields ** 2 / 20) + 2 * shields,
+      game = new Game();
+
+    game.rules.register(...buildCost());
+
+    const ratios = civ1Paths.flatMap(([From]) =>
+      stepsAfter(civ1Paths, From).map(
+        (To) =>
+          upgradePrice(
+            shieldCost(From, game.rules),
+            shieldCost(To, game.rules)
+          ) / buy(shieldCost(To, game.rules))
+      )
+    );
+
+    expect(Math.min(...ratios)).to.be.at.least(0.4);
+    expect(Math.max(...ratios)).to.be.at.most(0.65);
+  });
+
+  it('have no upgrade for the Swordman, which has no newer unit of its role', async (): Promise<void> => {
+    const { game, research, unit } = await setUp(),
+      swordman = unit(Swordman);
+
+    research.addAdvance(Conscription);
+
+    expect(paidUpgradeOf(game, swordman)).to.equal(null);
+  });
+
   it('price an upgrade in Civ5’s shape, about half of buying the new unit', (): void => {
     // Warrior (10) to Spearman (20), Musketman (30) to Rifleman (30), Knight (40) to Tank (80), each about half of
     //  r²/20 + 2r (60, 105 and 480).
@@ -247,6 +280,22 @@ describe('paid upgrades', (): void => {
     expect(away instanceof Warrior).true;
     expect(treasury.value()).to.equal(500);
 
+    // A unit with no moves left.
+    warrior.moves().set(0);
+    buy(warrior, Spearman, 35);
+    warrior.moves().set(1);
+
+    // A unit aboard a ship.
+    const ship = unit(Trireme),
+      manifest = new TransportManifest(ship as never, warrior, warrior.tile());
+
+    game.transports.register(manifest);
+    buy(warrior, Spearman, 35);
+    game.transports.unregister(manifest);
+
+    expect(warrior instanceof Warrior).true;
+    expect(treasury.value()).to.equal(500);
+
     buy(warrior, Spearman, 35);
 
     expect(warrior instanceof Spearman).true;
@@ -268,7 +317,7 @@ describe('paid upgrades', (): void => {
     expect(paidUpgradeOf(game, horseman)!.Target).to.equal(Tank);
   });
 
-  it('are bought by a computer player for units in its cities, while it has the price and some to spare', async (): Promise<void> => {
+  it('are bought by a computer player for units in its cities, while it has the price and its spending reserve (30 gold and 10 a city) to spare', async (): Promise<void> => {
     const { game, player, research, treasury, unit } = await setUp(),
       units = [unit(Warrior), unit(Warrior), unit(Warrior)],
       strategy = game.strategies
@@ -282,13 +331,14 @@ describe('paid upgrades', (): void => {
     expect(units.filter((unit) => unit instanceof Spearman).length).to.equal(2);
     expect(treasury.value()).to.equal(130);
 
-    treasury.set(59);
+    // One city: a reserve of 40.
+    treasury.set(74);
 
     expect(strategy.attempt(new BeforeTurn(player, player))).false;
 
-    treasury.set(60);
+    treasury.set(75);
 
     expect(strategy.attempt(new BeforeTurn(player, player))).true;
-    expect(treasury.value()).to.equal(25);
+    expect(treasury.value()).to.equal(40);
   });
 });
