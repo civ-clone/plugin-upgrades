@@ -44,6 +44,11 @@ The paths, by set:
 Leonardo's Workshop's picture (`packages/ui-upgrades/art/wonders/leonardosworkshop.png`) is drawn by
 `packages/ui-upgrades/tools/leonardosworkshop.py`, from nothing, and is this repository's, under its licence.
 
+## Not yet
+
+- **Leonardo's Workshop and a city given in a treaty:** Civilization II upgrades the new owner's units when a city
+  with the Wonder changes hands by treaty (`network_parley`). No city changes hands by treaty in civ-clone yet.
+
 ## Playing it in web-renderer
 
 ```
