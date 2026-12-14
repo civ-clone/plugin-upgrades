@@ -103,7 +103,7 @@ const upgradeOf = (unit: Unit): UpgradeUnit | null =>
     | undefined) ?? null;
 
 describe('paid upgrades', (): void => {
-  it('price every Civ1 upgrade, steps passed over included, at 0.40 to 0.65 of buying the new unit', (): void => {
+  it('price every Civ1 upgrade, steps passed over included, at 0.40 to 0.64 of buying the new unit', (): void => {
     // r²/20 + 2r, for a city that has started on the unit with all r shields still to find.
     const buy = (shields: number): number =>
         Math.floor(shields ** 2 / 20) + 2 * shields,
@@ -122,7 +122,8 @@ describe('paid upgrades', (): void => {
     );
 
     expect(Math.min(...ratios)).to.be.at.least(0.4);
-    expect(Math.max(...ratios)).to.be.at.most(0.65);
+    // 0.64 to two places: Warrior to Mechanized Infantry, 145 gold of 225.
+    expect(Math.max(...ratios)).to.be.below(0.645);
   });
 
   it('have no upgrade for the Swordman, which has no newer unit of its role', async (): Promise<void> => {

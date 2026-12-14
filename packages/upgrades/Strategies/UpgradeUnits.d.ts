@@ -11,11 +11,11 @@ export declare const upgradeFor: (unit: Unit) => UpgradeUnit | null;
 /**
  * At the end of each of its turns, a computer player pays to upgrade up to `AI_UPGRADES_A_TURN` of its units standing
  *  in its cities, the strongest defenders first, while it has the price and its reserve more in gold
- *  (`aiUpgradeReserve`, the spending reserve). The add-on loads after the rules, so this comes after simple-ai-client's
- *  `SpendTreasury`, which finishes what its cities are building with whatever is over the same reserve: an upgrade is
- *  bought only with what that left, and never instead of a city's purchase. Bought at the start of the turn, upgrades
- *  took the gold those purchases would have had (a third to two thirds less spent on them over 150 turns). An upgrade
- *  ends the unit's turn, which at its end loses it nothing.
+ *  (`aiUpgradeReserve`, the spending reserve). Neither this nor simple-ai-client's `SpendTreasury` has a `Priority`,
+ *  so they run in the order they were registered, and the add-on's strategies are registered after the rules': this
+ *  comes after `SpendTreasury`, which finishes what the player's cities are building with whatever is over the same
+ *  reserve, so an upgrade is bought only with what that left, and never instead of a city's purchase. The harness
+ *  checks that order in each set. An upgrade ends the unit's turn, which at its end loses it nothing.
  */
 export declare class UpgradeUnits extends Strategy {
   private _cities;

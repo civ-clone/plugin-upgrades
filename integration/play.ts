@@ -24,7 +24,9 @@ const [scenario, file] = process.argv.slice(2) as [string, string],
 
 let turns = 0,
   // Who was given Leonardo's Workshop, and when.
-  forced: string | null = null;
+  forced: string | null = null,
+  // The player given it, whose purchases follow from the advances that came with it, and are told apart.
+  forcedPlayer: string | null = null;
 
 engine.on('turn:start', (): void => {
   turns++;
@@ -33,6 +35,9 @@ engine.on('turn:start', (): void => {
 // What each paid upgrade did, as it was bought.
 const paid: {
     turn: number;
+    player: string;
+    // The reserve the player keeps after a purchase, for the cities they had when they made it.
+    reserve: number;
     unit: string;
     from: string;
     to: string;
@@ -141,6 +146,7 @@ const watch = async (): Promise<void> => {
     cityBuild.check();
 
     forced = `${player.id()}@${turns}`;
+    forcedPlayer = String(player.id());
   };
 
   defaultGame.rules.register(
@@ -221,6 +227,10 @@ const watch = async (): Promise<void> => {
 
     paid.push({
       turn: turns,
+      player: String(unit.player().id()),
+      reserve: aiUpgradeReserve(
+        defaultGame.cities.getByPlayer(unit.player()).length
+      ),
       unit: String(unit.id()),
       from,
       to,
@@ -334,6 +344,22 @@ const receivers = new Map<string, (data: any, meta?: any) => void>(),
       .filter(({ channel }) => channel === 'workerError')
       .map(({ data }) => data);
 
+// The strategies that run at the end of a computer player's turn, in the order they run: what the end of turn can't
+//  pay for in its cities' builds is what an upgrade is bought with.
+const afterTurnOrder = async (): Promise<string[]> => {
+  const { instance: strategies } = await import(
+      '@civ-clone/core-strategy/StrategyRegistry'
+    ),
+    { default: AfterTurn } = await import(
+      '@civ-clone/core-strategy-ai-client/PlayerActions/AfterTurn'
+    ),
+    [player] = defaultGame.players.entries();
+
+  return strategies
+    .ordered(new AfterTurn(player, player))
+    .map((strategy: object) => strategy.constructor.name);
+};
+
 console.error = () => {};
 console.warn = () => {};
 
@@ -430,6 +456,8 @@ new Game(
       offers,
       allKnown,
       forcedLeonardo: forced,
+      forcedPlayer,
+      afterTurn: await afterTurnOrder(),
       leonardos: leonardos(),
       addOns: written.addOns ?? null,
       inManifest: written.engine.plugins['@civ-clone/upgrades'] ?? null,

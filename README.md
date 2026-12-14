@@ -25,8 +25,9 @@ and Leonardo's Workshop, which comes with it.
 - Leonardo's Workshop: 400 shields, after Invention, obsolete once anyone has the Automobile. When it's built or taken,
   and each time its owner gains an advance, every one of their units that can be upgraded is upgraded for nothing, and
   loses its veteran status, as civ-clone's Civ2 sets have always had it. As Civ2's, it takes only a unit that is
-  obsolete for its owner, and only one step: in the Civ1 sets a Warrior is left alone at Bronze Working, becomes a
-  Spearman at Gunpowder, and a Musketman after the next advance. It is Civ2's own Wonder: civ-clone's Civ2
+  obsolete for its owner, one upgrade at a time, and never to a type that is obsolete for them too: in the Civ1 sets a
+  Warrior is left alone at Bronze Working, and becomes a Musketman at Gunpowder, which makes the Spearman obsolete as
+  well. It takes the first such step along the path, never the furthest. It is Civ2's own Wonder: civ-clone's Civ2
   sets take it from this plugin, so a Civ2 game is as it was, and in any other set it comes with the add-on.
 
 The paths, by set:

@@ -107,9 +107,10 @@ export const pathTarget = (
 
 /**
  * What Leonardo's Workshop makes a unit of `player`'s into along `paths`, as Civilization II's does: only a unit whose
- *  type is obsolete for its player, and only one step, to the next along its path, once they can build it. A Warrior
- *  isn't touched at Bronze Working; at Gunpowder it becomes a Spearman, and, the Spearman being obsolete too, a
- *  Musketman after the next advance.
+ *  type is obsolete for its player, and one upgrade at a time, to the first step along its path that they can build and
+ *  that isn't obsolete for them too, so it never becomes another obsolete type. A Warrior isn't touched at Bronze
+ *  Working; at Gunpowder, which makes the Spearman obsolete as well, it becomes a Musketman. Where the first such step
+ *  is further on than the next, it is still the first, never the furthest.
  */
 export const obsoletePathTarget = (
   paths: UpgradePaths,
@@ -117,10 +118,17 @@ export const obsoletePathTarget = (
   player: Player,
   registries: PathTargetsRegistries
 ): UnitType | null => {
-  const { buildable, obsolete } = playerKnows(player, registries),
-    [Next] = stepsAfter(paths, Type);
+  const { buildable, obsolete } = playerKnows(player, registries);
 
-  return Next !== undefined && obsolete(Type) && buildable(Next) ? Next : null;
+  if (!obsolete(Type)) {
+    return null;
+  }
+
+  return (
+    stepsAfter(paths, Type).find(
+      (Step: UnitType): boolean => buildable(Step) && !obsolete(Step)
+    ) ?? null
+  );
 };
 
 /** An `UpgradeTarget` rule answering from `paths` (`pathTarget`), for the unit's own player. */

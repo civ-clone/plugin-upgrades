@@ -150,14 +150,15 @@ const otherSets = plain.offeredFor
     }),
   ]);
 
-// What each set's game must show of what was paid for: no treasury below 0, each purchase its price, where the player
-//  may buy it, keeping the unit, its veteran status and damage and ending its turn, none twice in a turn. A short
+// What each set's game must show of what was paid for: no treasury below 0, each purchase its price and leaving the
+//  player their reserve, where the player may buy it, keeping the unit, its veteran status and damage and ending its turn, none twice in a turn. A short
 //  game on a small map may have no purchase at all in one set, so that they're made is checked across the sets.
 const paidChecks = (report) => [
   report.belowZero,
   report.paid.filter(
     ({ goldBefore, goldAfter, cost }) => goldBefore - goldAfter !== cost
   ),
+  report.paid.filter(({ goldAfter, reserve }) => goldAfter < reserve),
   report.paid.filter(({ where }) => !where),
   report.paid.filter(
     ({ sameUnit, veteranKept, damageKept, movesAfter }) =>
@@ -172,10 +173,19 @@ const paidChecks = (report) => [
   ),
   report.workerErrors,
 ];
-const paidExpected = [[], [], [], [], [], []];
+const paidExpected = [[], [], [], [], [], [], []];
 
 const gold = (report) =>
   report.paid.reduce((total, { cost }) => total + cost, 0);
+
+// The purchases of the players not given Leonardo's Workshop, and so not given the advances that came with it.
+const unforced = (report) =>
+  report.paid.filter(({ player }) => player !== report.forcedPlayer);
+
+// Where the add-on's end-of-turn purchases come among the computer players' strategies.
+const afterSpending = ({ afterTurn }) =>
+  afterTurn.includes('SpendTreasury') &&
+  afterTurn.indexOf('SpendTreasury') < afterTurn.indexOf('UpgradeUnits');
 
 const checks = [
   ['the add-on is offered', plain.offered.includes('upgrades'), true],
@@ -238,10 +248,15 @@ const checks = [
     true,
   ]),
   [
-    'computer players pay for upgrades, in the games played',
+    'computer players pay for upgrades of their own accord, in the games played, leaving out the one given Leonardo’s Workshop and its advances',
     [ticked, ...otherSets.map(([, report]) => report)].some(
-      ({ paid }) => paid.length > 0
+      (report) => unforced(report).length > 0
     ),
+    true,
+  ],
+  [
+    'at the end of a turn, upgrades are bought after the cities’ builds are paid for',
+    [ticked, ...otherSets.map(([, report]) => report)].every(afterSpending),
     true,
   ],
   [
@@ -289,7 +304,13 @@ checks.forEach(([label, actual, expected]) => {
 // What upgrading cost, set by set: how many units, and the gold.
 [[ticked.set, ticked], ...otherSets].forEach(([set, report]) =>
   process.stdout.write(
-    `  ${set}: ${report.paid.length} paid upgrades, ${gold(report)} gold; ${
+    `  ${set}: ${report.paid.length} paid upgrades, ${gold(report)} gold (${
+      unforced(report).length
+    } by players not given Leonardo’s Workshop, ${gold({
+      paid: unforced(report),
+    })} gold; ${
+      report.paid.length - unforced(report).length
+    } by the one given it); ${
       report.leonardos
     } Leonardo’s Workshop; upgrades by cause ${JSON.stringify(
       report.causes

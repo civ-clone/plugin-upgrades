@@ -9,7 +9,9 @@ A library with no `main`. `register(game, options)` adds it to a game: the Wonde
 its advances (Invention to build it, Automobile, known to anyone, to end it), its rules and the one rule that
 announces upgrades. `leonardosWorkshop(game, options)` gives the pieces, for a rule set to register itself.
 
-What a unit becomes is the game's `UpgradeTarget` rules' answer (base-unit-upgrade). The Wonder class is
+What a unit becomes is the game's `LeonardosWorkshopTarget` rules' answer, where a rule set registers any (Civ1's
+paths take only an obsolete unit, to the first step along its path that isn't obsolete too), and otherwise its
+`UpgradeTarget` rules' (base-unit-upgrade), as Civ2's table gives it. The Wonder class is
 `@civ-clone/base-wonder-leonardosworkshop`'s, so saves that hold one load unchanged.
 
 `place` puts each rule straight before or after one of a rule set's (core-rule's `Before`, `After`).

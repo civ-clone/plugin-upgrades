@@ -9,21 +9,16 @@ export declare const UPGRADE_COST_EXPONENT = 1.45;
 /** What the price is rounded to, and the least it can be. */
 export declare const UPGRADE_COST_ROUNDING = 5;
 /**
- * The least gold a computer player keeps after paying for an upgrade: it pays only while it has the price and the
- *  more of this and its spending reserve (`aiUpgradeReserve`).
- */
-export declare const AI_UPGRADE_KEEP = 25;
-/**
- * The spending reserve, as simple-ai-client's `civ1SpendingPolicy` keeps it (30 gold, and 10 more a city) for
- *  improvements' upkeep and its purchases at the end of each turn. That spends everything over the reserve, so the
- *  treasury a turn starts with is the reserve and the turn's income: an upgrade bought then that took the treasury
- *  under the reserve would be paid for out of upkeep. Twice the price, the first rule, waited for gold that never
- *  stayed in the treasury, and bought nothing in 100-turn games.
+ * The spending reserve, as simple-ai-client's `civ1SpendingPolicy.reserve` keeps it (30 gold, and 10 more a city) for
+ *  improvements' upkeep. Its `SpendTreasury` strategy spends everything over that reserve on its cities' builds at the
+ *  end of each turn, and this add-on's `UpgradeUnits` runs after it, so an upgrade is bought only with what is still
+ *  over the reserve, and never leaves the treasury under it. The numbers are copied rather than read, as the policy's
+ *  reserve needs simple-ai-client's own dependencies, which this add-on doesn't have: they must change together.
  */
 export declare const AI_SPENDING_RESERVE = 30;
 /** The spending reserve's gold for each of the player's cities. */
 export declare const AI_SPENDING_RESERVE_PER_CITY = 10;
-/** What a computer player keeps after paying for an upgrade, with `cities` cities. */
+/** What a computer player keeps after paying for an upgrade, with `cities` cities: the spending reserve. */
 export declare const aiUpgradeReserve: (cities: number) => number;
 /** The most units a computer player pays to upgrade in a turn. */
 export declare const AI_UPGRADES_A_TURN = 2;

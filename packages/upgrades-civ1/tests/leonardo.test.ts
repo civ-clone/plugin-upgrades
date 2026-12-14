@@ -102,7 +102,7 @@ describe("Leonardo's Workshop in a Civ1 game", (): void => {
     expect(warrior instanceof Spearman).false;
   });
 
-  it('takes an obsolete unit one step along its path, not to the furthest', async (): Promise<void> => {
+  it('takes an obsolete unit to the first step along its path that isn’t obsolete too, not to the furthest', async (): Promise<void> => {
     const { game, research, unit, complete } = await setUp(),
       warrior = unit(Warrior),
       trireme = unit(Trireme);
@@ -113,22 +113,21 @@ describe("Leonardo's Workshop in a Civ1 game", (): void => {
 
     expect(warrior instanceof Warrior).true;
 
-    // Gunpowder makes the Warrior obsolete: a Spearman, though the player can build Musketmen.
+    // Gunpowder makes the Warrior obsolete, and the Spearman too: a Musketman, not an obsolete Spearman.
     research.addAdvance(Gunpowder);
 
-    expect(warrior instanceof Spearman).true;
-    expect(warrior instanceof Musketman).false;
-
-    // The Spearman is obsolete too: the next advance takes it a step further.
-    research.addAdvance(Navigation);
-
     expect(warrior instanceof Musketman).true;
-    // Navigation makes the Trireme obsolete: a Sail, as Industrialization would let a paid upgrade go to a Transport.
-    expect(trireme instanceof Sail).true;
 
+    // With Industrialization known first, a paid upgrade would take a Trireme to a Transport.
     research.addAdvance(Industrialization);
 
     expect(paidUpgradeOf(game, trireme)!.Target).to.equal(Transport);
+    expect(trireme instanceof Trireme).true;
+
+    // Navigation makes the Trireme obsolete: a Sail, the first step that isn't, and not the Transport further on.
+    research.addAdvance(Navigation);
+
+    expect(trireme instanceof Sail).true;
     expect(trireme instanceof Transport).false;
 
     // Magnetism makes the Sail obsolete: now a Transport.
