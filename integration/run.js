@@ -48,17 +48,19 @@ const filesIn = (directory) =>
   'upgrades-civ1',
   'ui-upgrades',
 ].forEach((name) => {
-  // A link (an installed release, or a linked checkout) would be written through, into whatever it points at.
-  if (
-    fs.existsSync(installedIn(name)) &&
-    fs.lstatSync(installedIn(name)).isSymbolicLink()
-  ) {
-    process.stderr.write(
-      `${installedIn(
-        name
-      )} is a link: install the checkout's packages over it by hand, or use another checkout.\n`
-    );
-    process.exit(2);
+  // A link (an installed release: web-renderer installs Leonardo's Workshop for the Civ2 sets) would be written
+  //  through, into whatever it points at. The link alone is taken out, never what it points at, and the packages as
+  //  they are here go in its place.
+  const link = (() => {
+    try {
+      return fs.lstatSync(installedIn(name)).isSymbolicLink();
+    } catch {
+      return false;
+    }
+  })();
+
+  if (link) {
+    fs.unlinkSync(installedIn(name));
   }
 
   const source = path.join(here, 'packages', name),
