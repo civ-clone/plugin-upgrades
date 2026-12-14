@@ -91,12 +91,11 @@ export const register = (game: Game): void => {
     ),
     new UpgradeCost(
       'upgrades:unit/upgrade-cost',
-      new Effect(
-        (unit: Unit, Target: UnitType): number =>
-          upgradePrice(
-            shieldCost(unit.sourceClass<UnitType>(), game.rules),
-            shieldCost(Target, game.rules)
-          )
+      new Effect((unit: Unit, Target: UnitType): number =>
+        upgradePrice(
+          shieldCost(unit.sourceClass<UnitType>(), game.rules),
+          shieldCost(Target, game.rules)
+        )
       )
     ),
     new CanUpgradeHere(
@@ -108,37 +107,35 @@ export const register = (game: Game): void => {
     // Paying: only for the upgrade on offer now, at its price, from gold the player has.
     new BuyUpgrade(
       'upgrades:unit/buy-upgrade',
-      new Effect(
-        (unit: Unit, Target: UnitType, cost: number): void => {
-          const treasury = goldOf(game.playerTreasuries, unit.player()),
-            offered = paidUpgradeOf(game, unit);
+      new Effect((unit: Unit, Target: UnitType, cost: number): void => {
+        const treasury = goldOf(game.playerTreasuries, unit.player()),
+          offered = paidUpgradeOf(game, unit);
 
-          if (
-            treasury === null ||
-            treasury.value() < cost ||
-            offered === null ||
-            offered.Target !== Target ||
-            offered.cost !== cost ||
-            unit.moves().value() <= 0 ||
-            !canUpgradeHere(unit, unit.tile(), game.rules)
-          ) {
-            return;
-          }
-
-          treasury.subtract(cost, 'upgrades:unit/buy-upgrade');
-
-          upgradeUnit(
-            unit,
-            Target,
-            { kind: 'paid', cost },
-            {
-              ruleRegistry: game.rules,
-              transportRegistry: game.transports,
-              transportRuleRegistry: game.rules,
-            }
-          );
+        if (
+          treasury === null ||
+          treasury.value() < cost ||
+          offered === null ||
+          offered.Target !== Target ||
+          offered.cost !== cost ||
+          unit.moves().value() <= 0 ||
+          !canUpgradeHere(unit, unit.tile(), game.rules)
+        ) {
+          return;
         }
-      )
+
+        treasury.subtract(cost);
+
+        upgradeUnit(
+          unit,
+          Target,
+          { kind: 'paid', cost },
+          {
+            ruleRegistry: game.rules,
+            transportRegistry: game.transports,
+            transportRuleRegistry: game.rules,
+          }
+        );
+      })
     ),
     // A paid upgrade ends the unit's turn. It keeps its veteran status and its damage.
     new Upgraded(
@@ -159,12 +156,7 @@ export const register = (game: Game): void => {
   registerUpgradedEmit(game.rules, game.engine, 'upgrades:unit/upgraded/emit');
 
   game.strategies.register(
-    new UpgradeUnits(
-      game.rules,
-      game.cities,
-      game.units,
-      game.playerTreasuries
-    )
+    new UpgradeUnits(game.rules, game.cities, game.units, game.playerTreasuries)
   );
 };
 

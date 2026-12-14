@@ -1,4 +1,8 @@
-import { Requirement, Target, met } from '@civ-clone/core-requirement/Requirement';
+import {
+  Requirement,
+  Target,
+  met,
+} from '@civ-clone/core-requirement/Requirement';
 import Advance from '@civ-clone/core-science/Advance';
 import Effect from '@civ-clone/core-rule/Effect';
 import Player from '@civ-clone/core-player/Player';
@@ -82,7 +86,10 @@ export const pathTarget = (
         .some(
           (entry: Requirement): boolean =>
             inPlay(entry) &&
-            met(entry, (target: Target): boolean => isAdvance(target) && known(target))
+            met(
+              entry,
+              (target: Target): boolean => isAdvance(target) && known(target)
+            )
         )
     ) {
       continue;
@@ -102,9 +109,8 @@ export const pathTargets = (
 ): UpgradeTarget =>
   new UpgradeTarget(
     id,
-    new Effect(
-      (unit: Unit): UnitType | null =>
-        pathTarget(paths, unit.sourceClass<UnitType>(), unit.player(), registries)
+    new Effect((unit: Unit): UnitType | null =>
+      pathTarget(paths, unit.sourceClass<UnitType>(), unit.player(), registries)
     )
   );
 

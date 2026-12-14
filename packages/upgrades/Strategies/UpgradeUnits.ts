@@ -63,8 +63,7 @@ export class UpgradeUnits extends Strategy {
       .flatMap((city) => this._units.getByTile(city.tile()))
       .filter((unit: Unit): boolean => unit.player() === player)
       .sort(
-        (a: Unit, b: Unit): number =>
-          b.defence().value() - a.defence().value()
+        (a: Unit, b: Unit): number => b.defence().value() - a.defence().value()
       );
 
     let upgraded = 0;

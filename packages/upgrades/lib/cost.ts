@@ -9,7 +9,7 @@ import {
   instance as ruleRegistryInstance,
 } from '@civ-clone/core-rule/RuleRegistry';
 import BuildItem from '@civ-clone/core-city-build/BuildItem';
-import Buildable from '@civ-clone/core-city-build/Buildable';
+import { IBuildable } from '@civ-clone/core-city-build/Buildable';
 import Unit from '@civ-clone/core-unit/Unit';
 
 export interface UpgradePriceOptions {
@@ -46,6 +46,6 @@ export const shieldCost = (
   Type: typeof Unit,
   ruleRegistry: RuleRegistry = ruleRegistryInstance
 ): number =>
-  new BuildItem(Type as unknown as Buildable, null, ruleRegistry)
+  new BuildItem(Type as unknown as IBuildable, null, ruleRegistry)
     .cost()
     .value();

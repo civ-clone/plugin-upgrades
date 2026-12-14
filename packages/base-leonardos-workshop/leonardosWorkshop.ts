@@ -1,7 +1,4 @@
-import {
-  Requirement,
-  table,
-} from '@civ-clone/core-requirement/Requirement';
+import { Requirement, table } from '@civ-clone/core-requirement/Requirement';
 import {
   LEONARDOS_WORKSHOP_COST,
   LEONARDOS_WORKSHOP_OBSOLETED_BY,
@@ -17,8 +14,15 @@ import {
 import upgradedRules, {
   registerUpgradedEmit,
 } from '@civ-clone/base-unit-upgrade/lib/upgradedRules';
+import { After, Before } from '@civ-clone/core-rule/Priorities';
 import Advance from '@civ-clone/core-science/Advance';
-import BuildCost, { buildCost } from '@civ-clone/core-city-build/Rules/BuildCost';
+import Criterion from '@civ-clone/core-rule/Criterion';
+import Description from '@civ-clone/core-rule/Description';
+import Effect from '@civ-clone/core-rule/Effect';
+import Priority from '@civ-clone/core-rule/Priority';
+import BuildCost, {
+  buildCost,
+} from '@civ-clone/core-city-build/Rules/BuildCost';
 import BuildingComplete from '@civ-clone/core-city-build/Rules/BulidingComplete';
 import Buildable from '@civ-clone/core-city-build/Buildable';
 import Captured from '@civ-clone/core-city/Rules/Captured';
@@ -28,7 +32,10 @@ import LeonardosWorkshop from '@civ-clone/base-wonder-leonardosworkshop/Leonardo
 import Player from '@civ-clone/core-player/Player';
 import Rule from '@civ-clone/core-rule/Rule';
 import Unit from '@civ-clone/core-unit/Unit';
-import { Upgrade, upgradeUnit } from '@civ-clone/base-unit-upgrade/lib/upgradeUnits';
+import {
+  Upgrade,
+  upgradeUnit,
+} from '@civ-clone/base-unit-upgrade/lib/upgradeUnits';
 import Upgraded from '@civ-clone/base-unit-upgrade/lib/Rules/Upgraded';
 import Veteran from '@civ-clone/base-unit-improvement-veteran/UnitImprovements/Veteran';
 import { deriveBuildRules } from '@civ-clone/base-wonder/lib/buildRules';
@@ -39,7 +46,7 @@ import { wonderCause } from '@civ-clone/base-unit-upgrade/lib/UpgradeCause';
 
 export { LeonardosWorkshop };
 
-/** Where a rule goes among the others of its type: straight before or after the rule with this id, if there is one. */
+/** Where a rule goes among the others of its type: straight before or after the rule with this id (core-rule's `Before`, `After`). */
 export type Placement = { before: string } | { after: string };
 
 export interface LeonardosWorkshopOptions {
@@ -53,7 +60,8 @@ export interface LeonardosWorkshopOptions {
   obsoletedBy?: typeof Advance;
   /**
    * `Captured` rules that give the captor an advance later, one their client chooses: the first registered is waited
-   *  for, so the capture's pass runs straight after that advance's own (base-unit-upgrade's `capturedUpgradeRule`).
+   *  for (or the first, if none is yet), so the capture's pass runs straight after that advance's own (base-unit-upgrade's
+   *  `capturedUpgradeRule`).
    */
   waitForRules?: readonly string[];
 }
@@ -128,9 +136,11 @@ export const leonardosWorkshop = (
                   ];
             })
         : [],
-    waitFor = waitForRules.find(
-      (id: string): boolean => game.rules.getById(id) !== null
-    );
+    // The first of them registered, or the first, which takes effect if it comes later.
+    waitFor =
+      waitForRules.find(
+        (id: string): boolean => game.rules.getById(id) !== null
+      ) ?? waitForRules[0];
 
   return {
     Wonder: LeonardosWorkshop,
@@ -196,9 +206,9 @@ export const hasLeonardosWorkshop = (game: Game): boolean =>
 
 export interface RegisterOptions extends LeonardosWorkshopOptions {
   /**
-   * Where each of its rules goes, by the piece's name, if the rule named is there: such as the advance's rule straight
-   *  before a rule set's Great Library check, where Civilization II has it. Left out, a rule goes after those already
-   *  registered at its priority.
+   * Where each of its rules goes, by the piece's name: such as the advance's rule straight before a rule set's Great
+   *  Library check, where Civilization II has it. The first whose rule is registered is used, or else the first, which
+   *  takes effect if that rule comes later; until then, or with none, the rule runs at `Normal` priority.
    */
   place?: Partial<
     Record<'advance' | 'built' | 'captured', readonly Placement[]>
@@ -216,31 +226,31 @@ export const register = (
 ): LeonardosWorkshopPieces => {
   const pieces = leonardosWorkshop(game, options),
     prefix = options.prefix ?? 'leonardos-workshop',
-    placed = (
+    // The first placement whose rule is there, or the first, which takes effect if its rule comes later.
+    placed = <R extends Rule<any, any>>(
       name: 'advance' | 'built' | 'captured',
-      rule: Rule<any, any>
-    ): void => {
-      const at = (place[name] ?? []).find(
-        (placement: Placement): boolean =>
-          game.rules.getById(
-            'before' in placement ? placement.before : placement.after
-          ) !== null
-      );
+      rule: R
+    ): R => {
+      const candidates = place[name] ?? [],
+        idOf = (placement: Placement): string =>
+          'before' in placement ? placement.before : placement.after,
+        at =
+          candidates.find(
+            (placement: Placement): boolean =>
+              game.rules.getById(idOf(placement)) !== null
+          ) ?? candidates[0];
 
-      if (at === undefined) {
-        game.rules.register(rule);
-
-        return;
-      }
-
-      if ('before' in at) {
-        game.rules.before(at.before, rule);
-
-        return;
-      }
-
-      game.rules.after(at.after, rule);
+      return at === undefined
+        ? rule
+        : withPriority(
+            rule,
+            'before' in at ? new Before(at.before) : new After(at.after)
+          );
     };
+
+  pieces.advance = placed('advance', pieces.advance);
+  pieces.built = placed('built', pieces.built);
+  pieces.captured = placed('captured', pieces.captured);
 
   game.availableCityBuildItems.register(LeonardosWorkshop);
   game.requirements.add(
@@ -251,13 +261,37 @@ export const register = (
     deriveObsoleteRules(game.playerResearch, game.rules, game.wonders),
     ...pieces.obsoletedBy
   );
-  game.rules.register(...pieces.cost, ...pieces.upgraded);
-  placed('advance', pieces.advance);
-  placed('built', pieces.built);
-  placed('captured', pieces.captured);
+  game.rules.register(
+    ...pieces.cost,
+    pieces.advance,
+    pieces.built,
+    pieces.captured,
+    ...pieces.upgraded
+  );
   registerUpgradedEmit(game.rules, game.engine, `${prefix}:unit/upgraded/emit`);
 
   return pieces;
+};
+
+/**
+ * `rule`, with `priority` in place of its own: a rule of its type, with its id and what it says it does, that asks
+ *  `rule` whether it applies and has it apply.
+ */
+export const withPriority = <R extends Rule<any, any>>(
+  rule: R,
+  priority: Priority
+): R => {
+  const RuleType = rule.constructor as new (...values: any[]) => R,
+    id = rule.id(),
+    descriptions = rule.descriptions();
+
+  return new RuleType(
+    ...(id === null ? [] : [id]),
+    priority,
+    new Criterion((...args: any[]): boolean => rule.validate(...args)),
+    new Effect((...args: any[]): any => rule.process(...args)),
+    ...(descriptions.length === 0 ? [] : [new Description(...descriptions)])
+  );
 };
 
 export default leonardosWorkshop;

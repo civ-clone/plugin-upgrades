@@ -1,4 +1,7 @@
-import { pathTargets, upgradesToEntries } from '@civ-clone/upgrades/lib/pathTargets';
+import {
+  pathTargets,
+  upgradesToEntries,
+} from '@civ-clone/upgrades/lib/pathTargets';
 import Game from '@civ-clone/core-game/Game';
 import civ1Paths from './paths';
 import { defaultGame } from '@civ-clone/core-game/defaultGame';
@@ -9,7 +12,10 @@ import { defaultGame } from '@civ-clone/core-game/defaultGame';
  *  as `upgradesTo` entries, for the Civilopedia.
  */
 export const register = (game: Game): void => {
-  game.requirements.add(null, ...upgradesToEntries('upgrades-civ1:unit/upgrades-to', civ1Paths));
+  game.requirements.add(
+    null,
+    ...upgradesToEntries('upgrades-civ1:unit/upgrades-to', civ1Paths)
+  );
 
   game.rules.register(
     pathTargets('upgrades-civ1:unit/upgrade-target', civ1Paths, {
