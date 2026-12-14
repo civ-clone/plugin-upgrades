@@ -12,7 +12,7 @@
     "civ-clone-plugin"
   ],
   "peerDependencies": {
-    "@civ-clone/base-leonardos-workshop": "^0.1.0",
+    "@civ-clone/base-leonardos-workshop": "^0.2.0",
     "@civ-clone/core-game": "^0.1.20"
   }
 }

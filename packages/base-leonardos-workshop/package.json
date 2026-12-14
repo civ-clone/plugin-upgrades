@@ -1,6 +1,6 @@
 {
   "name": "@civ-clone/base-leonardos-workshop",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Leonardo's Workshop as rules: while its player holds it, each advance they're given, its completion and its city's capture upgrade their units one step, losing veteran status. A library: a plugin or rule set registers it, and can place its rules among its own.",
   "repository": "git@github.com:civ-clone/plugin-upgrades.git",
   "author": "dom111 <dom111@users.noreply.github.com>",
