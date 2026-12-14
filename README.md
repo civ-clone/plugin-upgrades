@@ -6,12 +6,16 @@ and Leonardo's Workshop, which comes with it.
 - A unit with moves left can be upgraded to the newer unit of its kind, once its player can build it, for gold. It can
   be upgraded on any tile its player's borders hold or, in a game without borders, in or beside one of its player's
   cities. It keeps its veteran status and its damage, and its turn ends.
-- An upgrade keeps the unit's role: a foot soldier becomes a newer foot soldier, a mounted unit a newer mounted unit. A
-  unit with no newer unit of its own kind isn't upgraded. Where the next step is obsolete, it goes on to the one after;
-  where its player can't build the next step yet, it waits.
-- The price is shaped as Civilization V's: a base, and so much for each shield between the two units' costs, rounded to
-  5 (`80 + 3 × (difference in shields)`). A typical upgrade costs about half as much as buying the new unit outright
-  in a city that has put nothing towards it.
+- An upgrade keeps the unit's role, which is what it is for, read from its attack and defence: a foot defender
+  (defence at least its attack) becomes a newer foot defender, a mounted attacker a newer mounted attacker, a siege unit
+  a newer siege unit, and a ship a newer ship that does the same work. A unit with no newer unit in its role, such as
+  the Swordman, isn't upgraded. It goes to the furthest step along its path that its player can build and that isn't
+  obsolete for them yet.
+- The price is shaped as Civilization V's: so much for each shield between the two units' costs, with a term on the new
+  unit's own cost, raised to a power and rounded to 5, `(0.15d + 0.5t)^1.45` for a difference of d shields and a new
+  unit of t. Each upgrade costs 0.40 to 0.62 of buying the new unit outright in a city that has started on it but
+  has none of its shields yet (r²/20 + 2r for r shields, as Civ1 and Civ2 price it before doubling an empty box), 0.50
+  at the median: Warrior to Spearman 35 gold, Musketman to Rifleman 50, Knight to Tank 260.
 - Computer players upgrade their units in their cities as each turn starts, strongest defender first: at most two a
   turn, and only while their treasury holds the price and 25 gold more.
 - Leonardo's Workshop: 400 shields, after Invention, obsolete once anyone has the Automobile. When it's built or taken,
@@ -21,8 +25,8 @@ and Leonardo's Workshop, which comes with it.
 
 The paths, by set:
 
-- **Civ1:** Warrior → Spearman → Musketman → Rifleman → Mechanised Infantry, and Swordman → Musketman; Horseman →
-  Knight → Tank, and Chariot → Knight; Catapult → Cannon → Artillery; Trireme → Sail → Transport; Ironclad → Cruiser.
+- **Civ1:** Warrior → Spearman → Musketman → Rifleman → Mechanised Infantry; Horseman → Knight → Tank, and Chariot →
+  Knight; Catapult → Cannon → Artillery; Trireme → Sail → Transport; Ironclad → Cruiser.
 - **Civ2:** its own table (`@civ-clone/civ2-unit`'s `UpgradeTarget` rules).
 
 ## Packages
@@ -48,3 +52,6 @@ node integration/run.js <web-renderer checkout>
 
 This copies `packages/*` into the checkout's `node_modules/@civ-clone/`, regenerates its plugin list, and plays games
 with the add-on ticked and unticked, in every set it's offered for, saving and loading them.
+
+It changes the checkout it's given, so give it a worktree or a clone of its own. Never point it at a checkout other
+work shares, such as `~/Code/civ-clone/web-renderer`.

@@ -1,9 +1,11 @@
 /** Gold, before the shields. */
-export declare const UPGRADE_BASE_COST = 80;
+export declare const UPGRADE_BASE_COST = 0;
 /** Gold for each shield the new type costs more than the old. */
-export declare const UPGRADE_COST_PER_SHIELD = 3;
+export declare const UPGRADE_COST_PER_SHIELD = 0.15;
+/** Gold for each shield the new type costs. */
+export declare const UPGRADE_COST_PER_TARGET_SHIELD = 0.5;
 /** What the sum is raised to. */
-export declare const UPGRADE_COST_EXPONENT = 1;
+export declare const UPGRADE_COST_EXPONENT = 1.45;
 /** What the price is rounded to, and the least it can be. */
 export declare const UPGRADE_COST_ROUNDING = 5;
 /**

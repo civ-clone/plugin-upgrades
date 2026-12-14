@@ -19,32 +19,26 @@ const stepsAfter = (paths, Type) => {
 };
 exports.stepsAfter = stepsAfter;
 /**
- * What a unit of `player`'s upgrades to along `paths`: the first step after its type that its player can build. A step
- *  whose advance they don't know ends the search (nothing further along is theirs yet); a step that is already obsolete
- *  for them is passed over for the next, so a Horseman isn't left behind once Knights are. Can build means each
- *  `requires` entry of the type's is met by the player's advances, and obsolete means an `obsoletedBy` entry of its is,
- *  while that entry's rule is in play.
+ * What a unit of `player`'s upgrades to along `paths`: the furthest step after its type that its player can build and
+ *  that isn't yet obsolete for them. A step they can't build yet is passed over, as is one already obsolete, so a
+ *  Trireme becomes a Transport for a player who has Industrialization but not Navigation, and a Horseman isn't left
+ *  behind once Knights are. Can build means each `requires` entry of the type's is met by the player's advances, and
+ *  obsolete means an `obsoletedBy` entry of its is, while that entry's rule is in play.
  */
 const pathTarget = (paths, Type, player, { playerResearchRegistry, requirementRegistry, ruleRegistry, }) => {
+    var _a;
     const research = playerResearchRegistry.getByPlayer(player), known = (target) => !isAdvance(target) || research.completed(target), inPlay = (entry) => {
         const rule = ruleRegistry.getById(entry.id);
         return rule === null || rule.enabled();
-    };
-    for (const Step of (0, exports.stepsAfter)(paths, Type)) {
-        if (!requirementRegistry
-            .for(Step, 'requires')
-            .every((entry) => (0, Requirement_1.met)(entry, known))) {
-            return null;
-        }
-        if (requirementRegistry
-            .for(Step, 'obsoletedBy')
-            .some((entry) => inPlay(entry) &&
-            (0, Requirement_1.met)(entry, (target) => isAdvance(target) && known(target)))) {
-            continue;
-        }
-        return Step;
-    }
-    return null;
+    }, buildable = (Step) => requirementRegistry
+        .for(Step, 'requires')
+        .every((entry) => (0, Requirement_1.met)(entry, known)), obsolete = (Step) => requirementRegistry
+        .for(Step, 'obsoletedBy')
+        .some((entry) => inPlay(entry) &&
+        (0, Requirement_1.met)(entry, (target) => isAdvance(target) && known(target)));
+    return ((_a = (0, exports.stepsAfter)(paths, Type)
+        .reverse()
+        .find((Step) => buildable(Step) && !obsolete(Step))) !== null && _a !== void 0 ? _a : null);
 };
 exports.pathTarget = pathTarget;
 /** An `UpgradeTarget` rule answering from `paths` (`pathTarget`), for the unit's own player. */

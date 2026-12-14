@@ -9,10 +9,13 @@ const RuleRegistry_1 = require("@civ-clone/core-rule/RuleRegistry");
 const BuildItem_1 = __importDefault(require("@civ-clone/core-city-build/BuildItem"));
 /**
  * What upgrading from a type that costs `fromShields` to build to one that costs `toShields` costs, in gold:
- *  `(base + perShield × max(0, to − from)) ^ exponent`, rounded to `rounding`, and never less than it.
+ *  `(base + perShield × max(0, to − from) + perTargetShield × to) ^ exponent`, rounded to `rounding`, and never less
+ *  than it.
  */
-const upgradePrice = (fromShields, toShields, { base = numbers_1.UPGRADE_BASE_COST, perShield = numbers_1.UPGRADE_COST_PER_SHIELD, exponent = numbers_1.UPGRADE_COST_EXPONENT, rounding = numbers_1.UPGRADE_COST_ROUNDING, } = {}) => {
-    const raw = Math.pow(base + perShield * Math.max(0, toShields - fromShields), exponent);
+const upgradePrice = (fromShields, toShields, { base = numbers_1.UPGRADE_BASE_COST, perShield = numbers_1.UPGRADE_COST_PER_SHIELD, perTargetShield = numbers_1.UPGRADE_COST_PER_TARGET_SHIELD, exponent = numbers_1.UPGRADE_COST_EXPONENT, rounding = numbers_1.UPGRADE_COST_ROUNDING, } = {}) => {
+    const raw = Math.pow(base +
+        perShield * Math.max(0, toShields - fromShields) +
+        perTargetShield * toShields, exponent);
     return Math.max(rounding, Math.round(raw / rounding) * rounding);
 };
 exports.upgradePrice = upgradePrice;

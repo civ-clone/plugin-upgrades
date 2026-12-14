@@ -2,14 +2,20 @@ import {
   Automobile,
   BronzeWorking,
   Chivalry,
+  Industrialization,
 } from '@civ-clone/civ1-science/Advances';
 import {
   Horseman,
   Knight,
+  Musketman,
   Spearman,
   Tank,
+  Transport,
+  Trireme,
   Warrior,
 } from '@civ-clone/civ1-unit/Units';
+import { TileOwnerRegistry } from '@civ-clone/core-territory/TileOwner';
+import TransportManifest from '@civ-clone/core-unit-transport/TransportManifest';
 import {
   obsoletedBy,
   requiresAdvance,
@@ -84,7 +90,7 @@ const setUp = async () => {
     return created;
   };
 
-  return { game, player, research, treasury, unit, world };
+  return { city, game, player, research, treasury, unit, world };
 };
 
 const upgradeOf = (unit: Unit): UpgradeUnit | null =>
@@ -96,11 +102,13 @@ const upgradeOf = (unit: Unit): UpgradeUnit | null =>
 
 describe('paid upgrades', (): void => {
   it('price an upgrade in Civ5’s shape, about half of buying the new unit', (): void => {
-    // Warrior (10) to Spearman (20), Musketman (30) to Rifleman (30), Knight (40) to Tank (80).
-    expect(upgradePrice(10, 20)).to.equal(110);
-    expect(upgradePrice(30, 30)).to.equal(80);
-    expect(upgradePrice(40, 80)).to.equal(200);
-    expect(upgradePrice(80, 40)).to.equal(80);
+    // Warrior (10) to Spearman (20), Musketman (30) to Rifleman (30), Knight (40) to Tank (80), each about half of
+    //  r²/20 + 2r (60, 105 and 480).
+    expect(upgradePrice(10, 20)).to.equal(35);
+    expect(upgradePrice(30, 30)).to.equal(50);
+    expect(upgradePrice(40, 80)).to.equal(260);
+    // Costing less than the old type adds nothing for the difference.
+    expect(upgradePrice(80, 40)).to.equal(75);
     expect(upgradePrice(0, 0, { base: 1, rounding: 5 })).to.equal(5);
   });
 
@@ -117,7 +125,7 @@ describe('paid upgrades', (): void => {
     const upgrade = upgradeOf(inCity)!;
 
     expect(upgrade.target()).to.equal(Spearman);
-    expect(upgrade.cost()).to.equal(110);
+    expect(upgrade.cost()).to.equal(35);
     expect(upgradeOf(beside)).not.null;
     expect(upgradeOf(away)).null;
     expect(upgradesOn(game, away, away.tile())).false;
@@ -128,13 +136,13 @@ describe('paid upgrades', (): void => {
       warrior = unit(Warrior, 2, 2, true);
 
     research.addAdvance(BronzeWorking);
-    treasury.set(200);
+    treasury.set(100);
     warrior.setDamage(3);
 
     warrior.action(upgradeOf(warrior)!);
 
     expect(warrior instanceof Spearman).true;
-    expect(treasury.value()).to.equal(90);
+    expect(treasury.value()).to.equal(65);
     expect(warrior.damage()).to.equal(3);
     expect(
       game.unitImprovements
@@ -152,7 +160,7 @@ describe('paid upgrades', (): void => {
       warrior = unit(Warrior);
 
     research.addAdvance(BronzeWorking);
-    treasury.set(50);
+    treasury.set(30);
 
     const upgrade = upgradeOf(warrior)!;
 
@@ -161,7 +169,88 @@ describe('paid upgrades', (): void => {
     warrior.action(upgrade);
 
     expect(warrior instanceof Warrior).true;
-    expect(treasury.value()).to.equal(50);
+    expect(treasury.value()).to.equal(30);
+  });
+
+  it('go to the furthest step the player can build, passing over one they can’t build yet', async (): Promise<void> => {
+    const { game, research, unit } = await setUp(),
+      trireme = unit(Trireme);
+
+    // Industrialization, for the Transport, without Navigation, for the Sail.
+    research.addAdvance(Industrialization);
+
+    expect(paidUpgradeOf(game, trireme)!.Target).to.equal(Transport);
+  });
+
+  it('are offered, in a game with borders, on any tile the player holds and nowhere else', async (): Promise<void> => {
+    const { city, game, research, unit, world } = await setUp(),
+      owners = new TileOwnerRegistry(),
+      held = unit(Warrior, 0, 0),
+      beside = unit(Warrior, 1, 1);
+
+    research.addAdvance(BronzeWorking);
+    owners.claim(world.get(2, 2), city);
+    owners.claim(world.get(0, 0), city);
+
+    expect(upgradesOn(game, held, held.tile())).true;
+    expect(upgradeOf(held)).not.null;
+    // Beside the city, but not held: no longer enough once there are borders.
+    expect(upgradesOn(game, beside, beside.tile())).false;
+    expect(upgradeOf(beside)).null;
+
+    owners.releaseCity(city);
+  });
+
+  it('aren’t offered to a unit aboard a ship', async (): Promise<void> => {
+    const { game, research, unit } = await setUp(),
+      ship = unit(Trireme),
+      aboard = unit(Warrior);
+
+    research.addAdvance(BronzeWorking);
+
+    expect(upgradeOf(aboard)).not.null;
+
+    game.transports.register(
+      new TransportManifest(ship as never, aboard, aboard.tile())
+    );
+
+    expect(upgradeOf(aboard)).null;
+  });
+
+  it('are refused for anything but the upgrade on offer, at its price, where it may be bought', async (): Promise<void> => {
+    const { game, research, treasury, unit } = await setUp(),
+      warrior = unit(Warrior),
+      away = unit(Warrior, 0, 0),
+      buy = (target: Unit, Target: typeof Unit, cost: number): void =>
+        target.action(
+          new UpgradeUnit(
+            target.tile(),
+            target.tile(),
+            target,
+            Target,
+            cost,
+            game.rules
+          )
+        );
+
+    research.addAdvance(BronzeWorking);
+    treasury.set(500);
+
+    // Another target than the one on offer.
+    buy(warrior, Musketman, 35);
+    // Another price.
+    buy(warrior, Spearman, 5);
+    // Where it can't be bought.
+    buy(away, Spearman, 35);
+
+    expect(warrior instanceof Warrior).true;
+    expect(away instanceof Warrior).true;
+    expect(treasury.value()).to.equal(500);
+
+    buy(warrior, Spearman, 35);
+
+    expect(warrior instanceof Spearman).true;
+    expect(treasury.value()).to.equal(465);
   });
 
   it('pass over a step that is already obsolete, and stop at one not yet known', async (): Promise<void> => {
@@ -187,17 +276,17 @@ describe('paid upgrades', (): void => {
         .find((strategy) => strategy instanceof UpgradeUnits)!;
 
     research.addAdvance(BronzeWorking);
-    treasury.set(400);
+    treasury.set(200);
 
     expect(strategy.attempt(new BeforeTurn(player, player))).true;
     expect(units.filter((unit) => unit instanceof Spearman).length).to.equal(2);
-    expect(treasury.value()).to.equal(180);
+    expect(treasury.value()).to.equal(130);
 
-    treasury.set(134);
+    treasury.set(59);
 
     expect(strategy.attempt(new BeforeTurn(player, player))).false;
 
-    treasury.set(135);
+    treasury.set(60);
 
     expect(strategy.attempt(new BeforeTurn(player, player))).true;
     expect(treasury.value()).to.equal(25);

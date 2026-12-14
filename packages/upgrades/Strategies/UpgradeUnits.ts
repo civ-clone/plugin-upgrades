@@ -9,7 +9,10 @@ import Strategy from '@civ-clone/core-strategy/Strategy';
 import Unit from '@civ-clone/core-unit/Unit';
 import { UnitRegistry } from '@civ-clone/core-unit/UnitRegistry';
 import UpgradeUnit from '@civ-clone/base-unit-action-upgrade/UpgradeUnit';
+import { canUpgradeHere } from '@civ-clone/base-unit-action-upgrade/Rules/CanUpgradeHere';
 import { goldOf } from '../lib/gold';
+import { upgradeCost } from '@civ-clone/base-unit-action-upgrade/Rules/UpgradeCost';
+import { upgradeTargetOf } from '@civ-clone/base-unit-upgrade/lib/upgradeTargets';
 
 /** The upgrade `unit` is offered where it stands, or `null`. */
 export const upgradeFor = (unit: Unit): UpgradeUnit | null =>
@@ -73,18 +76,37 @@ export class UpgradeUnits extends Strategy {
         break;
       }
 
+      const Target = upgradeTargetOf(unit, this.ruleRegistry()),
+        Type = unit.sourceClass<typeof Unit>();
+
+      // Asked before the unit's actions are, so none are made for a unit that has no upgrade it could buy here.
+      if (
+        Target === null ||
+        Target === Type ||
+        unit.moves().value() <= 0 ||
+        !canUpgradeHere(unit, unit.tile(), this.ruleRegistry())
+      ) {
+        continue;
+      }
+
+      const cost = upgradeCost(unit, Target, this.ruleRegistry());
+
+      if (cost === null || treasury.value() < cost + AI_UPGRADE_KEEP) {
+        continue;
+      }
+
       const upgrade = upgradeFor(unit);
 
-      if (
-        upgrade === null ||
-        treasury.value() < upgrade.cost() + AI_UPGRADE_KEEP
-      ) {
+      if (upgrade === null) {
         continue;
       }
 
       unit.action(upgrade);
 
-      upgraded++;
+      // Only an upgrade that went through counts towards the turn's.
+      if (unit.sourceClass<typeof Unit>() !== Type) {
+        upgraded++;
+      }
     }
 
     return upgraded > 0;

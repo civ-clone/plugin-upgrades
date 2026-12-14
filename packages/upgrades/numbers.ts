@@ -1,17 +1,23 @@
 // What a paid upgrade costs, in Civilization V's shape (CvUnit::upgradePrice): a base, and so much a shield for the
-//  difference between what the new type and the old cost to build, raised to an exponent and rounded to a step. Civ5's
-//  own numbers are 10, 2, 1 and 5 on its own production costs; these are tuned so an upgrade along Civilization's paths
-//  costs about half of buying the new unit outright in a city that has started on it (r²/20 + 2r gold for r shields):
-//  0.5 of it at the median of the thirteen paths, from 0.29 (Ironclad to Cruiser) to 1.83 (Warrior to Spearman).
+//  difference between what the new type and the old cost to build, raised to an exponent and rounded to a step, with a
+//  term on the new type's own cost added to the sum. Civ5's own numbers are 10, 2, 1 and 5 on its own production costs,
+//  with no such term. Buying a unit outright costs r²/20 + 2r gold for its r shields in Civ1 and Civ2 alike, doubled
+//  while the city has put nothing towards it: no sum of shields alone follows that curve, so these are tuned to half of
+//  the undoubled price (a city that has started on it, with all r shields still to find). Over every upgrade in the
+//  Civ1, Civ2 and enhanced sets, the price is 0.40 (Bomber to Stealth Bomber) to 0.62 (Warrior to Musketman) of it,
+//  0.50 at the median.
 
 /** Gold, before the shields. */
-export const UPGRADE_BASE_COST = 80;
+export const UPGRADE_BASE_COST = 0;
 
 /** Gold for each shield the new type costs more than the old. */
-export const UPGRADE_COST_PER_SHIELD = 3;
+export const UPGRADE_COST_PER_SHIELD = 0.15;
+
+/** Gold for each shield the new type costs. */
+export const UPGRADE_COST_PER_TARGET_SHIELD = 0.5;
 
 /** What the sum is raised to. */
-export const UPGRADE_COST_EXPONENT = 1;
+export const UPGRADE_COST_EXPONENT = 1.45;
 
 /** What the price is rounded to, and the least it can be. */
 export const UPGRADE_COST_ROUNDING = 5;

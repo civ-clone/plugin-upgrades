@@ -8,7 +8,10 @@ const numbers_1 = require("../numbers");
 const BeforeTurn_1 = __importDefault(require("@civ-clone/core-strategy-ai-client/PlayerActions/BeforeTurn"));
 const Strategy_1 = __importDefault(require("@civ-clone/core-strategy/Strategy"));
 const UpgradeUnit_1 = __importDefault(require("@civ-clone/base-unit-action-upgrade/UpgradeUnit"));
+const CanUpgradeHere_1 = require("@civ-clone/base-unit-action-upgrade/Rules/CanUpgradeHere");
 const gold_1 = require("../lib/gold");
+const UpgradeCost_1 = require("@civ-clone/base-unit-action-upgrade/Rules/UpgradeCost");
+const upgradeTargets_1 = require("@civ-clone/base-unit-upgrade/lib/upgradeTargets");
 /** The upgrade `unit` is offered where it stands, or `null`. */
 const upgradeFor = (unit) => {
     var _a;
@@ -50,13 +53,27 @@ class UpgradeUnits extends Strategy_1.default {
             if (upgraded >= numbers_1.AI_UPGRADES_A_TURN) {
                 break;
             }
+            const Target = (0, upgradeTargets_1.upgradeTargetOf)(unit, this.ruleRegistry()), Type = unit.sourceClass();
+            // Asked before the unit's actions are, so none are made for a unit that has no upgrade it could buy here.
+            if (Target === null ||
+                Target === Type ||
+                unit.moves().value() <= 0 ||
+                !(0, CanUpgradeHere_1.canUpgradeHere)(unit, unit.tile(), this.ruleRegistry())) {
+                continue;
+            }
+            const cost = (0, UpgradeCost_1.upgradeCost)(unit, Target, this.ruleRegistry());
+            if (cost === null || treasury.value() < cost + numbers_1.AI_UPGRADE_KEEP) {
+                continue;
+            }
             const upgrade = (0, exports.upgradeFor)(unit);
-            if (upgrade === null ||
-                treasury.value() < upgrade.cost() + numbers_1.AI_UPGRADE_KEEP) {
+            if (upgrade === null) {
                 continue;
             }
             unit.action(upgrade);
-            upgraded++;
+            // Only an upgrade that went through counts towards the turn's.
+            if (unit.sourceClass() !== Type) {
+                upgraded++;
+            }
         }
         return upgraded > 0;
     }
