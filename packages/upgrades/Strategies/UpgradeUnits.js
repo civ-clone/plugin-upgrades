@@ -5,7 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UpgradeUnits = exports.upgradeFor = void 0;
 const numbers_1 = require("../numbers");
-const BeforeTurn_1 = __importDefault(require("@civ-clone/core-strategy-ai-client/PlayerActions/BeforeTurn"));
+const AfterTurn_1 = __importDefault(require("@civ-clone/core-strategy-ai-client/PlayerActions/AfterTurn"));
 const Strategy_1 = __importDefault(require("@civ-clone/core-strategy/Strategy"));
 const UpgradeUnit_1 = __importDefault(require("@civ-clone/base-unit-action-upgrade/UpgradeUnit"));
 const CanUpgradeHere_1 = require("@civ-clone/base-unit-action-upgrade/Rules/CanUpgradeHere");
@@ -21,10 +21,13 @@ const upgradeFor = (unit) => {
 };
 exports.upgradeFor = upgradeFor;
 /**
- * Before each of its turns, a computer player pays to upgrade up to `AI_UPGRADES_A_TURN` of its units standing in its
- *  cities, the strongest defenders first, while it has the price and its reserve more in gold (`aiUpgradeReserve`: the
- *  spending reserve, which its end-of-turn purchases keep too, so neither eats into the other's). An upgrade ends
- *  the unit's turn, which a unit holding a city loses nothing by.
+ * At the end of each of its turns, a computer player pays to upgrade up to `AI_UPGRADES_A_TURN` of its units standing
+ *  in its cities, the strongest defenders first, while it has the price and its reserve more in gold
+ *  (`aiUpgradeReserve`, the spending reserve). The add-on loads after the rules, so this comes after simple-ai-client's
+ *  `SpendTreasury`, which finishes what its cities are building with whatever is over the same reserve: an upgrade is
+ *  bought only with what that left, and never instead of a city's purchase. Bought at the start of the turn, upgrades
+ *  took the gold those purchases would have had (a third to two thirds less spent on them over 150 turns). An upgrade
+ *  ends the unit's turn, which at its end loses it nothing.
  */
 class UpgradeUnits extends Strategy_1.default {
     constructor(ruleRegistry, cities, units, treasuries) {
@@ -34,7 +37,7 @@ class UpgradeUnits extends Strategy_1.default {
         this._units = units;
     }
     handles(action) {
-        return action instanceof BeforeTurn_1.default;
+        return action instanceof AfterTurn_1.default;
     }
     attempt(action) {
         if (!this.handles(action)) {

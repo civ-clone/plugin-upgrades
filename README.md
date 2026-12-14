@@ -19,9 +19,9 @@ and Leonardo's Workshop, which comes with it.
   costs less than taking them one at a time: Warrior to Mechanized Infantry is 145, against 270 for its four steps.
 - In the Civ1 sets a unit can be upgraded for gold as soon as its player can build the newer unit. In the Civ2 sets,
   whose own table says what a unit becomes, only once the unit is obsolete for its player.
-- Computer players upgrade their units in their cities as each turn starts, strongest defender first: at most two a
-  turn, and only while their treasury holds the price and their spending reserve more (30 gold and 10 a city, which
-  their end-of-turn purchases keep too).
+- Computer players upgrade their units in their cities at the end of each turn, strongest defender first, with what
+  their cities' purchases left: at most two a turn, and only while their treasury holds the price and their spending
+  reserve more (30 gold and 10 a city, which those purchases keep too).
 - Leonardo's Workshop: 400 shields, after Invention, obsolete once anyone has the Automobile. When it's built or taken,
   and each time its owner gains an advance, every one of their units that can be upgraded is upgraded for nothing, and
   loses its veteran status, as civ-clone's Civ2 sets have always had it. As Civ2's, it takes only a unit that is

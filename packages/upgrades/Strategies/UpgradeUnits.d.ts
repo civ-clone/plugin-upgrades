@@ -9,10 +9,13 @@ import UpgradeUnit from '@civ-clone/base-unit-action-upgrade/UpgradeUnit';
 /** The upgrade `unit` is offered where it stands, or `null`. */
 export declare const upgradeFor: (unit: Unit) => UpgradeUnit | null;
 /**
- * Before each of its turns, a computer player pays to upgrade up to `AI_UPGRADES_A_TURN` of its units standing in its
- *  cities, the strongest defenders first, while it has the price and its reserve more in gold (`aiUpgradeReserve`: the
- *  spending reserve, which its end-of-turn purchases keep too, so neither eats into the other's). An upgrade ends
- *  the unit's turn, which a unit holding a city loses nothing by.
+ * At the end of each of its turns, a computer player pays to upgrade up to `AI_UPGRADES_A_TURN` of its units standing
+ *  in its cities, the strongest defenders first, while it has the price and its reserve more in gold
+ *  (`aiUpgradeReserve`, the spending reserve). The add-on loads after the rules, so this comes after simple-ai-client's
+ *  `SpendTreasury`, which finishes what its cities are building with whatever is over the same reserve: an upgrade is
+ *  bought only with what that left, and never instead of a city's purchase. Bought at the start of the turn, upgrades
+ *  took the gold those purchases would have had (a third to two thirds less spent on them over 150 turns). An upgrade
+ *  ends the unit's turn, which at its end loses it nothing.
  */
 export declare class UpgradeUnits extends Strategy {
   private _cities;

@@ -23,7 +23,7 @@ import {
   requiresAdvance,
 } from '@civ-clone/civ1-unit/Requirements';
 import register, { paidUpgradeOf, upgradesOn } from '../registerRules';
-import BeforeTurn from '@civ-clone/core-strategy-ai-client/PlayerActions/BeforeTurn';
+import AfterTurn from '@civ-clone/core-strategy-ai-client/PlayerActions/AfterTurn';
 import City from '@civ-clone/core-city/City';
 import FillGenerator from '@civ-clone/simple-world-generator/tests/lib/FillGenerator';
 import { Game } from '@civ-clone/core-game';
@@ -327,18 +327,18 @@ describe('paid upgrades', (): void => {
     research.addAdvance(BronzeWorking);
     treasury.set(200);
 
-    expect(strategy.attempt(new BeforeTurn(player, player))).true;
+    expect(strategy.attempt(new AfterTurn(player, player))).true;
     expect(units.filter((unit) => unit instanceof Spearman).length).to.equal(2);
     expect(treasury.value()).to.equal(130);
 
     // One city: a reserve of 40.
     treasury.set(74);
 
-    expect(strategy.attempt(new BeforeTurn(player, player))).false;
+    expect(strategy.attempt(new AfterTurn(player, player))).false;
 
     treasury.set(75);
 
-    expect(strategy.attempt(new BeforeTurn(player, player))).true;
+    expect(strategy.attempt(new AfterTurn(player, player))).true;
     expect(treasury.value()).to.equal(40);
   });
 });
