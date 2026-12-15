@@ -18,7 +18,7 @@
     ]
   },
   "peerDependencies": {
-    "@civ-clone/base-leonardos-workshop": "^0.1.0",
+    "@civ-clone/base-leonardos-workshop": "^0.2.0",
     "@civ-clone/civ1-unit": "*",
     "@civ-clone/core-game": "^0.1.20",
     "@civ-clone/core-rule": "^0.1.12",

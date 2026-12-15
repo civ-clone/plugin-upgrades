@@ -150,6 +150,9 @@ describe("Leonardo's Workshop, pinned", (): void => {
       'civ2-wonder:city/building-complete/darwins-voyage',
       'leonardos-workshop:city/building-complete/leonardos-workshop',
       'civ2-wonder:city/building-complete/apollo-program',
+      // civ2-wonder 0.1.11 names the civilizations a player now knows of through these two.
+      'civ2-wonder:city/building-complete/marco-polos-embassy',
+      'civ2-wonder:city/building-complete/united-nations',
       'civ2-wonder:city/building-complete/eiffel-tower',
       'civ2-wonder:city/building-complete/manhattan-project',
     ]);

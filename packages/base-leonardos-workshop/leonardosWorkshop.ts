@@ -11,9 +11,12 @@ import {
   upgradeWait,
   wonderUpgradeDescription,
 } from '@civ-clone/base-unit-upgrade/lib/wonderUpgradeRules';
-import upgradedRules, {
-  registerUpgradedEmit,
-} from '@civ-clone/base-unit-upgrade/lib/upgradedRules';
+import {
+  UpgradeCause,
+  causeFilter,
+  wonderCause,
+} from '@civ-clone/base-unit-upgrade/lib/UpgradeCause';
+import { registerUpgradedEmit } from '@civ-clone/base-unit-upgrade/lib/upgradedRules';
 import { After, Before } from '@civ-clone/core-rule/Priorities';
 import Advance from '@civ-clone/core-science/Advance';
 import Criterion from '@civ-clone/core-rule/Criterion';
@@ -42,8 +45,8 @@ import Veteran from '@civ-clone/base-unit-improvement-veteran/UnitImprovements/V
 import { deriveBuildRules } from '@civ-clone/base-wonder/lib/buildRules';
 import { deriveObsoleteRules } from '@civ-clone/base-wonder/lib/obsoleteRules';
 import { playerOwnsWonder } from '@civ-clone/base-wonder/lib/hasWonder';
+import { revokePromotions } from '@civ-clone/core-unit-promotion/promotions';
 import { upgradeTargetOf } from '@civ-clone/base-unit-upgrade/lib/upgradeTargets';
-import { wonderCause } from '@civ-clone/base-unit-upgrade/lib/UpgradeCause';
 
 export { LeonardosWorkshop };
 
@@ -107,7 +110,10 @@ export interface LeonardosWorkshopPieces {
   built: BuildingComplete;
   /** Upgrades the captor's units when its city is taken, or after the advance they take from it. */
   captured: Captured;
-  /** An upgrade it makes takes the unit's veteran status away. Another cause's (a paid one) doesn't. */
+  /**
+   * An upgrade it makes takes the unit's veteran status (`Veteran`) away, and leaves any other promotion. Another
+   *  cause's (a paid one) doesn't.
+   */
   upgraded: Upgraded[];
   /** What the three run, for its player. */
   upgrade: (player: Player) => Upgrade[];
@@ -209,13 +215,29 @@ export const leonardosWorkshop = (
             : { ruleId: waitFor, wait, ruleRegistry: game.rules },
       }
     ),
-    upgraded: upgradedRules(`${prefix}:unit/upgraded`, {
-      loses: [Veteran],
-      cause: { kind: 'wonder', Wonder: LeonardosWorkshop },
-      emit: false,
-      engine: game.engine,
-      unitImprovementRegistry: game.unitImprovements,
-    }),
+    // An upgrade by the Wonder takes `Veteran` away, as the original clears the veteran flag, through core-unit-promotion's
+    //  `revokePromotions`; any other promotion stays. The rule base-unit-upgrade's `upgradedRules` made, under its id.
+    upgraded: [
+      new Upgraded(
+        `${prefix}:unit/upgraded/lose-improvements`,
+        new Criterion(
+          (
+            unit: Unit,
+            from: typeof Unit,
+            upgradeCause?: UpgradeCause
+          ): boolean =>
+            causeFilter({ kind: 'wonder', Wonder: LeonardosWorkshop })(
+              upgradeCause
+            )
+        ),
+        new Effect((unit: Unit): void => {
+          revokePromotions(unit, Veteran, {
+            ruleRegistry: game.rules,
+            unitImprovementRegistry: game.unitImprovements,
+          });
+        })
+      ),
+    ],
     upgrade,
   };
 };

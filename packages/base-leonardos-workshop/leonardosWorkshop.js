@@ -1,37 +1,4 @@
 "use strict";
-var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    var desc = Object.getOwnPropertyDescriptor(m, k);
-    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-      desc = { enumerable: true, get: function() { return m[k]; } };
-    }
-    Object.defineProperty(o, k2, desc);
-}) : (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    o[k2] = m[k];
-}));
-var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
-    Object.defineProperty(o, "default", { enumerable: true, value: v });
-}) : function(o, v) {
-    o["default"] = v;
-});
-var __importStar = (this && this.__importStar) || (function () {
-    var ownKeys = function(o) {
-        ownKeys = Object.getOwnPropertyNames || function (o) {
-            var ar = [];
-            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
-            return ar;
-        };
-        return ownKeys(o);
-    };
-    return function (mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
-        __setModuleDefault(result, mod);
-        return result;
-    };
-})();
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
@@ -40,7 +7,8 @@ exports.withPriority = exports.register = exports.hasLeonardosWorkshop = exports
 const Requirement_1 = require("@civ-clone/core-requirement/Requirement");
 const numbers_1 = require("./numbers");
 const wonderUpgradeRules_1 = require("@civ-clone/base-unit-upgrade/lib/wonderUpgradeRules");
-const upgradedRules_1 = __importStar(require("@civ-clone/base-unit-upgrade/lib/upgradedRules"));
+const UpgradeCause_1 = require("@civ-clone/base-unit-upgrade/lib/UpgradeCause");
+const upgradedRules_1 = require("@civ-clone/base-unit-upgrade/lib/upgradedRules");
 const Priorities_1 = require("@civ-clone/core-rule/Priorities");
 const Criterion_1 = __importDefault(require("@civ-clone/core-rule/Criterion"));
 const Description_1 = __importDefault(require("@civ-clone/core-rule/Description"));
@@ -50,12 +18,13 @@ const LeonardosWorkshop_1 = __importDefault(require("@civ-clone/base-wonder-leon
 exports.LeonardosWorkshop = LeonardosWorkshop_1.default;
 const Rule_1 = __importDefault(require("@civ-clone/core-rule/Rule"));
 const upgradeUnits_1 = require("@civ-clone/base-unit-upgrade/lib/upgradeUnits");
+const Upgraded_1 = __importDefault(require("@civ-clone/base-unit-upgrade/lib/Rules/Upgraded"));
 const Veteran_1 = __importDefault(require("@civ-clone/base-unit-improvement-veteran/UnitImprovements/Veteran"));
 const buildRules_1 = require("@civ-clone/base-wonder/lib/buildRules");
 const obsoleteRules_1 = require("@civ-clone/base-wonder/lib/obsoleteRules");
 const hasWonder_1 = require("@civ-clone/base-wonder/lib/hasWonder");
+const promotions_1 = require("@civ-clone/core-unit-promotion/promotions");
 const upgradeTargets_1 = require("@civ-clone/base-unit-upgrade/lib/upgradeTargets");
-const UpgradeCause_1 = require("@civ-clone/base-unit-upgrade/lib/UpgradeCause");
 /**
  * What Leonardo's Workshop makes `unit` into, where a rule set's answer differs from its `UpgradeTarget` rules': a
  *  set whose paid upgrades go to the furthest unit along a path, while the Wonder, as Civilization II's, takes only an
@@ -129,13 +98,16 @@ const leonardosWorkshop = (game, { prefix = 'leonardos-workshop', cost = numbers
                 ? undefined
                 : { ruleId: waitFor, wait, ruleRegistry: game.rules },
         }),
-        upgraded: (0, upgradedRules_1.default)(`${prefix}:unit/upgraded`, {
-            loses: [Veteran_1.default],
-            cause: { kind: 'wonder', Wonder: LeonardosWorkshop_1.default },
-            emit: false,
-            engine: game.engine,
-            unitImprovementRegistry: game.unitImprovements,
-        }),
+        // An upgrade by the Wonder takes `Veteran` away, as the original clears the veteran flag, through core-unit-promotion's
+        //  `revokePromotions`; any other promotion stays. The rule base-unit-upgrade's `upgradedRules` made, under its id.
+        upgraded: [
+            new Upgraded_1.default(`${prefix}:unit/upgraded/lose-improvements`, new Criterion_1.default((unit, from, upgradeCause) => (0, UpgradeCause_1.causeFilter)({ kind: 'wonder', Wonder: LeonardosWorkshop_1.default })(upgradeCause)), new Effect_1.default((unit) => {
+                (0, promotions_1.revokePromotions)(unit, Veteran_1.default, {
+                    ruleRegistry: game.rules,
+                    unitImprovementRegistry: game.unitImprovements,
+                });
+            })),
+        ],
         upgrade,
     };
 };

@@ -71,7 +71,10 @@ export interface LeonardosWorkshopPieces {
   built: BuildingComplete;
   /** Upgrades the captor's units when its city is taken, or after the advance they take from it. */
   captured: Captured;
-  /** An upgrade it makes takes the unit's veteran status away. Another cause's (a paid one) doesn't. */
+  /**
+   * An upgrade it makes takes the unit's veteran status (`Veteran`) away, and leaves any other promotion. Another
+   *  cause's (a paid one) doesn't.
+   */
   upgraded: Upgraded[];
   /** What the three run, for its player. */
   upgrade: (player: Player) => Upgrade[];
