@@ -81,7 +81,8 @@ const filesIn = (directory) =>
 ['buildPluginList.js', 'buildTranslationList.js'].forEach((script) =>
   execFileSync(process.execPath, [script], {
     cwd: webRenderer,
-    stdio: 'ignore',
+    // Their errors reach the log, so a failure says why.
+    stdio: ['ignore', 'ignore', 'inherit'],
   })
 );
 
