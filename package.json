@@ -19,7 +19,7 @@
     "@civ-clone/base-unit-action-upgrade": "link:./packages/base-unit-action-upgrade",
     "@civ-clone/base-unit-improvement-fortified": "^0.1.0",
     "@civ-clone/base-unit-improvement-veteran": "^0.2.0",
-    "@civ-clone/base-unit-upgrade": "^0.2.1",
+    "@civ-clone/base-unit-upgrade": "^0.2.2",
     "@civ-clone/base-wonder": "^0.1.4",
     "@civ-clone/base-wonder-leonardosworkshop": "^0.1.0",
     "@civ-clone/civ1-science": "github:civ-clone/civ1-science#2321d3b7bb25e330311c6b4ef0e044fb94ff0361",

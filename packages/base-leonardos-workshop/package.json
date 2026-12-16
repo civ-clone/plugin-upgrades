@@ -20,7 +20,7 @@
     "@civ-clone/base-science-advance-automobile": "^0.1.0",
     "@civ-clone/base-science-advance-invention": "^0.1.0",
     "@civ-clone/base-unit-improvement-veteran": "^0.2.0",
-    "@civ-clone/base-unit-upgrade": "^0.2.1",
+    "@civ-clone/base-unit-upgrade": "^0.2.2",
     "@civ-clone/base-wonder": "^0.1.3",
     "@civ-clone/base-wonder-leonardosworkshop": "^0.1.0",
     "@civ-clone/core-city": "^0.1.28",

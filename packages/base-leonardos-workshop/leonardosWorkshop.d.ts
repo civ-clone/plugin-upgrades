@@ -26,7 +26,7 @@ export declare class LeonardosWorkshopTarget extends Rule<
 /**
  * What Leonardo's Workshop makes `unit` into: the `LeonardosWorkshopTarget` rules' answer, where the game has any,
  *  and otherwise the `UpgradeTarget` rules' (`upgradeTargetOf`), as for Civilization II, whose table already takes
- *  only an obsolete unit, one step.
+ *  only an obsolete unit, one step. `null` too where an `UpgradeAllowed` rule refuses it (`mayUpgrade`).
  */
 export declare const leonardosWorkshopTargetOf: (
   unit: Unit,

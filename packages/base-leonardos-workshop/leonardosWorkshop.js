@@ -24,6 +24,7 @@ const buildRules_1 = require("@civ-clone/base-wonder/lib/buildRules");
 const obsoleteRules_1 = require("@civ-clone/base-wonder/lib/obsoleteRules");
 const hasWonder_1 = require("@civ-clone/base-wonder/lib/hasWonder");
 const promotions_1 = require("@civ-clone/core-unit-promotion/promotions");
+const mayUpgrade_1 = require("@civ-clone/base-unit-upgrade/lib/mayUpgrade");
 const upgradeTargets_1 = require("@civ-clone/base-unit-upgrade/lib/upgradeTargets");
 /**
  * What Leonardo's Workshop makes `unit` into, where a rule set's answer differs from its `UpgradeTarget` rules': a
@@ -36,15 +37,18 @@ exports.LeonardosWorkshopTarget = LeonardosWorkshopTarget;
 /**
  * What Leonardo's Workshop makes `unit` into: the `LeonardosWorkshopTarget` rules' answer, where the game has any,
  *  and otherwise the `UpgradeTarget` rules' (`upgradeTargetOf`), as for Civilization II, whose table already takes
- *  only an obsolete unit, one step.
+ *  only an obsolete unit, one step. `null` too where an `UpgradeAllowed` rule refuses it (`mayUpgrade`).
  */
 const leonardosWorkshopTargetOf = (unit, ruleRegistry) => {
-    var _a;
-    return ruleRegistry.get(LeonardosWorkshopTarget).length === 0
-        ? (0, upgradeTargets_1.upgradeTargetOf)(unit, ruleRegistry)
-        : (_a = ruleRegistry
-            .process(LeonardosWorkshopTarget, unit)
-            .find((Target) => typeof Target === 'function')) !== null && _a !== void 0 ? _a : null;
+    if (ruleRegistry.get(LeonardosWorkshopTarget).length === 0) {
+        return (0, upgradeTargets_1.upgradeTargetOf)(unit, ruleRegistry);
+    }
+    const Target = ruleRegistry
+        .process(LeonardosWorkshopTarget, unit)
+        .find((Target) => typeof Target === 'function');
+    return Target !== undefined && (0, mayUpgrade_1.mayUpgrade)(unit, Target, ruleRegistry)
+        ? Target
+        : null;
 };
 exports.leonardosWorkshopTargetOf = leonardosWorkshopTargetOf;
 /**

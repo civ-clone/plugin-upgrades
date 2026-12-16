@@ -183,6 +183,23 @@ const gold = (report) =>
 const unforced = (report) =>
   report.paid.filter(({ player }) => player !== report.forcedPlayer);
 
+// Whether any computer player pays for an upgrade unasked. The games aren't seeded, and in about one in four none can
+//  afford one when it would (4 of 16 of Civilization's, in 100 turns), so if `reports` show none, up to six more are
+//  played before it's taken that they don't.
+const boughtUnasked = (reports) => {
+  const bought = (report) => unforced(report).length > 0;
+
+  for (let more = 0; !reports.some(bought) && more < 6; more++) {
+    reports = [
+      play('ticked', path.join(directory, `more-${more}.json`), {
+        UPGRADES_SET: 'civ1',
+      }),
+    ];
+  }
+
+  return reports.some(bought);
+};
+
 // Where the add-on's end-of-turn purchases come among the computer players' strategies.
 const afterSpending = ({ afterTurn }) =>
   afterTurn.includes('SpendTreasury') &&
@@ -250,9 +267,7 @@ const checks = [
   ]),
   [
     'computer players pay for upgrades of their own accord, in the games played, leaving out the one given Leonardo’s Workshop and its advances',
-    [ticked, ...otherSets.map(([, report]) => report)].some(
-      (report) => unforced(report).length > 0
-    ),
+    boughtUnasked([ticked, ...otherSets.map(([, report]) => report)]),
     true,
   ],
   [

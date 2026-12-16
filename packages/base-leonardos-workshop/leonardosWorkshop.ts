@@ -46,6 +46,7 @@ import { deriveBuildRules } from '@civ-clone/base-wonder/lib/buildRules';
 import { deriveObsoleteRules } from '@civ-clone/base-wonder/lib/obsoleteRules';
 import { playerOwnsWonder } from '@civ-clone/base-wonder/lib/hasWonder';
 import { revokePromotions } from '@civ-clone/core-unit-promotion/promotions';
+import { mayUpgrade } from '@civ-clone/base-unit-upgrade/lib/mayUpgrade';
 import { upgradeTargetOf } from '@civ-clone/base-unit-upgrade/lib/upgradeTargets';
 
 export { LeonardosWorkshop };
@@ -60,20 +61,27 @@ export class LeonardosWorkshopTarget extends Rule<[Unit], typeof Unit | null> {}
 /**
  * What Leonardo's Workshop makes `unit` into: the `LeonardosWorkshopTarget` rules' answer, where the game has any,
  *  and otherwise the `UpgradeTarget` rules' (`upgradeTargetOf`), as for Civilization II, whose table already takes
- *  only an obsolete unit, one step.
+ *  only an obsolete unit, one step. `null` too where an `UpgradeAllowed` rule refuses it (`mayUpgrade`).
  */
 export const leonardosWorkshopTargetOf = (
   unit: Unit,
   ruleRegistry: RuleRegistry
-): typeof Unit | null =>
-  ruleRegistry.get(LeonardosWorkshopTarget).length === 0
-    ? upgradeTargetOf(unit, ruleRegistry)
-    : ruleRegistry
-        .process(LeonardosWorkshopTarget, unit)
-        .find(
-          (Target: typeof Unit | null | void): Target is typeof Unit =>
-            typeof Target === 'function'
-        ) ?? null;
+): typeof Unit | null => {
+  if (ruleRegistry.get(LeonardosWorkshopTarget).length === 0) {
+    return upgradeTargetOf(unit, ruleRegistry);
+  }
+
+  const Target = ruleRegistry
+    .process(LeonardosWorkshopTarget, unit)
+    .find(
+      (Target: typeof Unit | null | void): Target is typeof Unit =>
+        typeof Target === 'function'
+    );
+
+  return Target !== undefined && mayUpgrade(unit, Target, ruleRegistry)
+    ? Target
+    : null;
+};
 
 /** Where a rule goes among the others of its type: straight before or after the rule with this id (core-rule's `Before`, `After`). */
 export type Placement = { before: string } | { after: string };
