@@ -36,7 +36,10 @@ import PromotionsRevoked from '@civ-clone/core-unit-promotion/Rules/PromotionsRe
 import World from '@civ-clone/core-world/World';
 import { expect } from 'chai';
 import { Game as CoreGame } from '@civ-clone/core-game';
-import { register as registerLeonardo } from '../leonardosWorkshop';
+import {
+  LeonardosWorkshopTarget,
+  register as registerLeonardo,
+} from '../leonardosWorkshop';
 import leonardosWorkshopOptions from '@civ-clone/leonardos-workshop/options';
 import registerCiv2Wonder from '@civ-clone/civ2-wonder/registerRules';
 import { upgradeTargetRules } from '@civ-clone/civ2-unit/lib/upgrade';
@@ -55,6 +58,7 @@ const register = (game: CoreGame): void => {
   );
   registerLeonardo(game, leonardosWorkshopOptions);
 };
+import UpgradeAllowed from '@civ-clone/base-unit-upgrade/lib/Rules/UpgradeAllowed';
 import roles from '@civ-clone/civ2-unit/Rules/Unit/roles';
 
 // OpenCiv2 `civ_leonardo_upgrade` (`src/auto/civ.cpp`, richardpenman/civ2@49f26ec) and its three callers:
@@ -327,4 +331,39 @@ describe("Leonardo's Workshop", (): void => {
     expect(chariot instanceof Crusader).true;
     expect(chariot instanceof Elephant).false;
   });
+
+  // One with a set's own answer for the Wonder (`LeonardosWorkshopTarget`), one with the `UpgradeTarget` rules'.
+  [false, true].forEach((ownAnswer: boolean): void =>
+    it(`should leave a unit an \`UpgradeAllowed\` rule refuses as it is${
+      ownAnswer ? ', where the set has an answer of its own' : ''
+    }`, async (): Promise<void> => {
+      const { complete, game, players, unit } = await setUp(),
+        [player] = players;
+
+      if (ownAnswer) {
+        game.rules.register(
+          new LeonardosWorkshopTarget(
+            new Effect((unit: Unit): typeof Unit | null =>
+              unit instanceof Warrior ? Pikeman : null
+            )
+          )
+        );
+      } else {
+        game.playerResearch.getByPlayer(player).addAdvance(Feudalism);
+      }
+
+      const refused = unit(Warrior, player),
+        allowed = unit(Warrior, player);
+
+      game.rules.register(
+        new UpgradeAllowed(
+          new Effect((unit: Unit): boolean => unit !== refused)
+        )
+      );
+      complete();
+
+      expect(refused.sourceClass()).to.equal(Warrior);
+      expect(allowed.sourceClass()).to.equal(Pikeman);
+    })
+  );
 });
