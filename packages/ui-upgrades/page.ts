@@ -1,6 +1,7 @@
 /// <reference path="./images.d.ts" />
 import { GameScope } from '@civ-clone/ui-platform/lib/registry';
 import ActionWindow from '@civ-clone/ui-component-window/ActionWindow';
+import ConfirmationWindow from '@civ-clone/ui-component-window/ConfirmationWindow';
 import leonardosWorkshop from './art/wonders/leonardosworkshop.png';
 import { pluginArt } from '@civ-clone/ui-assets/lib/pluginArt';
 import { t } from 'i18next';
@@ -21,8 +22,8 @@ const unitName = (type: string): string =>
   t(`${type}.name`, { ns: 'unit', defaultValue: type });
 
 /**
- * Asks before paying for an upgrade, saying what it costs and what the treasury holds; with too little gold, says so
- *  and offers only to cancel.
+ * Asks before paying for an upgrade, saying what it costs and what the treasury holds: Enter upgrades, Escape cancels.
+ *  With too little gold, says so and offers only to cancel.
  */
 export const upgradePrompt = ({
   unit,
@@ -41,30 +42,36 @@ export const upgradePrompt = ({
       interpolation: { escapeValue: false },
     };
 
-  new ActionWindow(
-    t('Upgrades.prompt.title'),
-    gold >= upgrade.cost
-      ? t('Upgrades.prompt.body', values)
-      : t('Upgrades.prompt.short', values),
-    {
-      actions: {
-        primary: {
-          label: t('Upgrades.prompt.cancel'),
-          action: (window) => window.close(),
+  if (gold < upgrade.cost) {
+    new ActionWindow(
+      t('Upgrades.prompt.title'),
+      t('Upgrades.prompt.short', values),
+      {
+        actions: {
+          primary: {
+            label: t('Upgrades.prompt.cancel'),
+            cancel: true,
+            action: (window) => window.close(),
+          },
         },
-        ...(gold >= upgrade.cost
-          ? {
-              upgrade: {
-                label: t('Upgrades.prompt.confirm'),
-                action: (window) => {
-                  window.close();
+      }
+    );
 
-                  perform(action);
-                },
-              },
-            }
-          : {}),
-      },
+    return;
+  }
+
+  // Closed before the order is sent, so a window the order opens keeps the focus.
+  const confirmation: ConfirmationWindow = new ConfirmationWindow(
+    t('Upgrades.prompt.title'),
+    t('Upgrades.prompt.body', values),
+    () => {
+      confirmation.close();
+
+      perform(action);
+    },
+    {
+      okLabel: 'Upgrades.prompt.confirm',
+      cancelLabel: 'Upgrades.prompt.cancel',
     }
   );
 };
