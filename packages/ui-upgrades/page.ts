@@ -4,6 +4,10 @@ import ActionWindow from '@civ-clone/ui-component-window/ActionWindow';
 import leonardosWorkshop from './art/wonders/leonardosworkshop.png';
 import { pluginArt } from '@civ-clone/ui-assets/lib/pluginArt';
 import { t } from 'i18next';
+import {
+  UnitActionIcon,
+  unitActionIcons,
+} from '@civ-clone/ui-assets/lib/unitActionIcon';
 import { unitActionKeys } from '@civ-clone/ui-client/lib/unitActionKeys';
 import {
   UnitActionPromptContext,
@@ -28,8 +32,10 @@ export const upgradePrompt = ({
   const upgrade = action as unknown as UpgradeAction,
     gold = goldOf(unit.player),
     values = {
-      unit: unitName(unit._),
-      target: unitName(upgrade.target._),
+      // Not `unit`: i18next hands every value to `Intl.NumberFormat`, which takes `unit` as its own option, throws, and
+      //  leaves the amounts without their separators.
+      from: unitName(unit._),
+      to: unitName(upgrade.target._),
       cost: upgrade.cost,
       gold,
       interpolation: { escapeValue: false },
@@ -63,13 +69,28 @@ export const upgradePrompt = ({
   );
 };
 
+// The unit it would become, in its player's colours, as the order's picture: not the unit it is, which is shown already.
+const upgradeIcon: UnitActionIcon = ({ action, unit }) => [
+  {
+    type: 'unit',
+    unit: {
+      ...unit,
+      _: (action as unknown as UpgradeAction).target._,
+    },
+    fortified: false,
+    status: '',
+  },
+];
+
 /**
- * Upgrades' page part, in a game that has the add-on: U upgrades the active unit (after saying what it costs), and
- *  Leonardo's Workshop, which comes with it, has its picture in the Wonders report on the packs Civilization's games
- *  are drawn with. Everything is registered through `scope`, so it goes when the game is left.
+ * Upgrades' page part, in a game that has the add-on: U upgrades the active unit (after saying what it costs), the
+ *  order's button shows the unit it would become, and Leonardo's Workshop, which comes with it, has its picture in the
+ *  Wonders report on the packs Civilization's games are drawn with. Everything is registered through `scope`, so it
+ *  goes when the game is left.
  */
 export default (scope: GameScope): void => {
   scope.register(unitActionKeys, 'UpgradeUnit', { key: 'U' });
+  scope.register(unitActionIcons, 'UpgradeUnit', upgradeIcon);
   scope.register(unitActionPrompts, 'UpgradeUnit', { prompt: upgradePrompt });
   scope.register(pluginArt, 'upgrades-wonders', {
     packs: ['civ1-pixelart', 'hex-pixelart', 'iso-pixelart', 'civ1'],

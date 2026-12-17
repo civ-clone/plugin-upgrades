@@ -1,7 +1,7 @@
 {
   "name": "@civ-clone/ui-upgrades",
   "version": "0.1.0",
-  "description": "What civ-clone's renderer shows of Upgrades: the Upgrade order with its price, on U, the window that asks before paying, Leonardo's Workshop's picture and the Civilopedia's page.",
+  "description": "What civ-clone's renderer shows of Upgrades: the Upgrade order with its price and the unit it makes, on U, the window that asks before paying, Leonardo's Workshop's picture and the Civilopedia's page.",
   "repository": "git@github.com:civ-clone/plugin-upgrades.git",
   "author": "dom111 <dom111@users.noreply.github.com>",
   "license": "MIT",
@@ -28,6 +28,7 @@
     "@civ-clone/ui-component-window": "*",
     "@civ-clone/ui-hud": "*",
     "@civ-clone/ui-platform": "*",
+    "@civ-clone/ui-protocol": "*",
     "@civ-clone/ui-worker-client": "*",
     "@civ-clone/upgrades": "^0.1.0",
     "i18next": "*"
