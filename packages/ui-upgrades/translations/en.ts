@@ -1,4 +1,5 @@
 import i18next from 'i18next';
+import yieldMark from '@civ-clone/ui-protocol/yieldMark';
 
 i18next.addResources('en', 'addon', {
   'upgrades.name': 'Upgrades',
@@ -8,8 +9,9 @@ i18next.addResources('en', 'addon', {
 
 i18next.addResources('en', 'unit', {
   'Action.UpgradeUnit.name': 'Upgrade',
-  'Action.UpgradeUnit.label':
-    'Upgrade to $t(unit:{{action.target._}}.name) ({{action.cost}} gold)',
+  'Action.UpgradeUnit.label': `Upgrade to $t(unit:{{action.target._}}.name) ({{action.cost, number}} ${yieldMark(
+    'Gold'
+  )}gold)`,
 });
 
 i18next.addResources('en', 'wonder', {
@@ -18,10 +20,14 @@ i18next.addResources('en', 'wonder', {
 
 i18next.addResources('en', 'default', {
   'Upgrades.prompt.title': 'Upgrade',
-  'Upgrades.prompt.body':
-    'Upgrade {{unit}} to {{target}} for {{cost}} gold? The treasury holds {{gold}} gold.',
-  'Upgrades.prompt.short':
-    'Upgrading {{unit}} to {{target}} costs {{cost}} gold, but the treasury holds only {{gold}} gold.',
+  'Upgrades.prompt.body': `Upgrade {{from}} to {{to}} for {{cost, number}} ${yieldMark(
+    'Gold'
+  )}gold? The treasury holds {{gold, number}} ${yieldMark('Gold')}gold.`,
+  'Upgrades.prompt.short': `Upgrading {{from}} to {{to}} costs {{cost, number}} ${yieldMark(
+    'Gold'
+  )}gold, but the treasury holds only {{gold, number}} ${yieldMark(
+    'Gold'
+  )}gold.`,
   'Upgrades.prompt.confirm': 'Upgrade',
   'Upgrades.prompt.cancel': 'Cancel',
 });
