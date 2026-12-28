@@ -50,6 +50,7 @@
     "@civ-clone/simple-world-generator": "^0.1.6",
     "@civ-clone/upgrades": "link:./packages/upgrades",
     "@civ-clone/upgrades-civ1": "link:./packages/upgrades-civ1",
+    "@civ-clone/upgrades-civ2": "link:./packages/upgrades-civ2",
     "@types/chai": "^4.0.0",
     "@types/mocha": "^10.0.0",
     "@types/node": "^22.0.0",

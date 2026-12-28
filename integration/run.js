@@ -46,6 +46,7 @@ const filesIn = (directory) =>
   'leonardos-workshop',
   'upgrades',
   'upgrades-civ1',
+  'upgrades-civ2',
   'ui-upgrades',
 ].forEach((name) => {
   // A link (an installed release: web-renderer installs Leonardo's Workshop for the Civ2 sets) would be written

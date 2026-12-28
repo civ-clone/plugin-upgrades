@@ -34,19 +34,21 @@ The paths, by set:
 
 - **Civ1:** Warrior → Spearman → Musketman → Rifleman → Mechanised Infantry; Horseman → Knight → Tank, and Chariot →
   Knight; Catapult → Cannon → Artillery; Trireme → Sail → Transport; Ironclad → Cruiser.
-- **Civ2:** its own table (`@civ-clone/civ2-unit`'s `UpgradeTarget` rules).
+- **Civ2:** its own table (`@civ-clone/civ2-unit`'s `UpgradeTarget` rules). A foot defender weaker than the
+  Musketeers skips to them once Gunpowder is known, so the Civilopedia gives those two units each may become.
 
 ## Packages
 
-| Package                               | What it is                                                                                    |
-| ------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `@civ-clone/base-unit-action-upgrade` | The Upgrade action, and the rules that price it, say where it can be bought and buy it.       |
-| `@civ-clone/base-leonardos-workshop`  | Leonardo's Workshop's rules, placed among a set's own as the set asks.                        |
-| `@civ-clone/leonardos-workshop`       | Leonardo's Workshop in a game: a core plugin of the Civ2 sets, and a part of the add-on.      |
-| `@civ-clone/upgrades`                 | The add-on: what an upgrade costs, where it can be bought, and the computer players' AI.      |
-| `@civ-clone/upgrades-civ1`            | Civ1's paths, in a game with the add-on and Civ1's units.                                     |
-| `@civ-clone/ui-upgrades`              | What the renderer shows of it: the Upgrade order (U) with its price, the window asking before |
-|                                       | paying, Leonardo's Workshop's picture and the Civilopedia's page.                             |
+| Package                               | What it is                                                                                     |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `@civ-clone/base-unit-action-upgrade` | The Upgrade action, and the rules that price it, say where it can be bought and buy it.        |
+| `@civ-clone/base-leonardos-workshop`  | Leonardo's Workshop's rules, placed among a set's own as the set asks.                         |
+| `@civ-clone/leonardos-workshop`       | Leonardo's Workshop in a game: a core plugin of the Civ2 sets, and a part of the add-on.       |
+| `@civ-clone/upgrades`                 | The add-on: what an upgrade costs, where it can be bought, and the computer players' AI.       |
+| `@civ-clone/upgrades-civ1`            | Civ1's paths, in a game with the add-on and Civ1's units.                                      |
+| `@civ-clone/upgrades-civ2`            | What Civ2's units upgrade to, for the Civilopedia, in a game with the add-on and Civ2's units. |
+| `@civ-clone/ui-upgrades`              | What the renderer shows of it: the Upgrade order (U) with its price, the window asking before  |
+|                                       | paying, Leonardo's Workshop's picture and the Civilopedia's page.                              |
 
 Leonardo's Workshop's picture (`packages/ui-upgrades/art/wonders/leonardosworkshop.png`) is drawn by
 `packages/ui-upgrades/tools/leonardosworkshop.py`, from nothing, and is this repository's, under its licence.
