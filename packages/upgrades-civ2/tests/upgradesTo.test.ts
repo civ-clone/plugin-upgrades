@@ -6,6 +6,7 @@ import PlayerResearch from '@civ-clone/core-science/PlayerResearch';
 import Unit from '@civ-clone/core-unit/Unit';
 import UpgradeTarget from '@civ-clone/base-unit-upgrade/lib/Rules/UpgradeTarget';
 import { expect } from 'chai';
+import { defaultGame } from '@civ-clone/core-game/defaultGame';
 import register from '../registerRules';
 import { unitTypes } from '@civ-clone/civ2-unit/lib/unitTable';
 import { upgradeTargetRules } from '@civ-clone/civ2-unit/lib/upgrade';
@@ -60,6 +61,21 @@ describe("What Civilization II's units upgrade to, for the Civilopedia", (): voi
       Caravan: ['Freight'],
     });
   });
+
+  it('says one of them, where there are two', (): void =>
+    expect(
+      game.requirements
+        .for(unitTypes.find(({ name }) => name === 'Warrior')!)
+        .filter(({ relation }) => relation === 'upgradesTo')
+        .map(({ mode }) => mode)
+    ).to.eql(['any']));
+
+  it('is in the default game once the package is loaded', (): void =>
+    expect(
+      defaultGame.requirements
+        .entries()
+        .filter(({ relation }) => relation === 'upgradesTo')
+    ).to.have.lengthOf(26));
 
   // The game's own rule, asked for a real player with and without Gunpowder, never gives a unit the page leaves out.
   it('is what the rule itself answers', (): void => {

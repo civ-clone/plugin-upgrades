@@ -34,8 +34,8 @@ The paths, by set:
 
 - **Civ1:** Warrior → Spearman → Musketman → Rifleman → Mechanised Infantry; Horseman → Knight → Tank, and Chariot →
   Knight; Catapult → Cannon → Artillery; Trireme → Sail → Transport; Ironclad → Cruiser.
-- **Civ2:** its own table (`@civ-clone/civ2-unit`'s `UpgradeTarget` rules). A foot defender weaker than the
-  Musketeers skips to them once Gunpowder is known, so the Civilopedia gives those two units each may become.
+- **Civ2:** its own table (`@civ-clone/civ2-unit`'s `UpgradeTarget` rules). A Warrior or a
+  Spearman skips to the Musketman once Gunpowder is known, so the Civilopedia gives the two units each may become.
 
 ## Packages
 

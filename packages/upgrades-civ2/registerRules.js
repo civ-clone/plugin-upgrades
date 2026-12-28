@@ -1,6 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.register = exports.civ2Upgrades = void 0;
+// For the `upgradesTo` relation it declares.
+require("@civ-clone/upgrades/lib/pathTargets");
 const Advances_1 = require("@civ-clone/civ2-science/Advances");
 const Requirement_1 = require("@civ-clone/core-requirement/Requirement");
 const defaultGame_1 = require("@civ-clone/core-game/defaultGame");
@@ -15,9 +17,8 @@ const targetFor = (Type, knows) => (0, upgradeTarget_1.upgradeTarget)({ sourceCl
     },
 }));
 /**
- * Each unit of Civilization II's with what it may become: one type, or two for the foot defenders weaker than the
- *  Musketeers, which take the ordinary step until their player knows Gunpowder and skip to the Musketeers after. A unit
- *  with none, or that would only become its own type, is left out.
+ * Each unit of Civilization II's with what it may become: one type, or two for the Warrior and the Spearman,
+ *  which take the ordinary step until their player knows Gunpowder and skip to the Musketman after. A unit with none, or that would only become its own type, is left out.
  */
 const civ2Upgrades = () => unitTable_1.unitTypes
     .map((Type) => [
