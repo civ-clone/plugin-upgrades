@@ -1,0 +1,30 @@
+{
+  "name": "@civ-clone/upgrades-civ2",
+  "version": "0.1.0",
+  "description": "What the Civilopedia says Civilization II's units upgrade to, in a civ-clone game with Upgrades, from Civilization II's own table, which already decides it. Part of any game that has both, and of no other.",
+  "main": "index.js",
+  "repository": "git@github.com:civ-clone/plugin-upgrades.git",
+  "author": "dom111 <dom111@users.noreply.github.com>",
+  "license": "MIT",
+  "keywords": [
+    "typescript",
+    "civilization",
+    "civ-clone-plugin"
+  ],
+  "civ-clone": {
+    "when": [
+      "@civ-clone/upgrades",
+      "@civ-clone/civ2-unit"
+    ]
+  },
+  "peerDependencies": {
+    "@civ-clone/base-unit-upgrade": "^0.2.2",
+    "@civ-clone/civ2-science": "*",
+    "@civ-clone/civ2-unit": "*",
+    "@civ-clone/core-game": "^0.1.20",
+    "@civ-clone/core-requirement": "^0.1.3",
+    "@civ-clone/core-science": "^0.1.11",
+    "@civ-clone/core-unit": "^0.1.33",
+    "@civ-clone/upgrades": "^0.1.0"
+  }
+}
