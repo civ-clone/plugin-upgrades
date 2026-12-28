@@ -74,7 +74,7 @@ describe("What Civilization II's units upgrade to, for the Civilopedia", (): voi
     expect(
       defaultGame.requirements
         .entries()
-        .filter(({ relation }) => relation === 'upgradesTo')
+        .filter(({ id }) => id.startsWith('upgrades-civ2:'))
     ).to.have.lengthOf(26));
 
   // The game's own rule, asked for a real player with and without Gunpowder, never gives a unit the page leaves out.
