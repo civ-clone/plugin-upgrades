@@ -1,4 +1,3 @@
-import { AI_UPGRADES_A_TURN, aiUpgradeReserve } from '../numbers';
 import AfterTurn from '@civ-clone/core-strategy-ai-client/PlayerActions/AfterTurn';
 import { CityRegistry } from '@civ-clone/core-city/CityRegistry';
 import Player from '@civ-clone/core-player/Player';
@@ -8,10 +7,10 @@ import { RuleRegistry } from '@civ-clone/core-rule/RuleRegistry';
 import Strategy from '@civ-clone/core-strategy/Strategy';
 import Unit from '@civ-clone/core-unit/Unit';
 import { UnitRegistry } from '@civ-clone/core-unit/UnitRegistry';
-import UpgradeUnit from '@civ-clone/base-unit-action-upgrade/UpgradeUnit';
-import { canUpgradeHere } from '@civ-clone/base-unit-action-upgrade/Rules/CanUpgradeHere';
+import UpgradeUnit from '../UpgradeUnit';
+import { canUpgradeHere } from '../Rules/CanUpgradeHere';
 import { goldOf } from '../lib/gold';
-import { upgradeCost } from '@civ-clone/base-unit-action-upgrade/Rules/UpgradeCost';
+import { upgradeCost } from '../Rules/UpgradeCost';
 import { upgradeTargetOf } from '@civ-clone/base-unit-upgrade/lib/upgradeTargets';
 
 /** The upgrade `unit` is offered where it stands, or `null`. */
@@ -22,10 +21,18 @@ export const upgradeFor = (unit: Unit): UpgradeUnit | null =>
     | UpgradeUnit
     | undefined) ?? null;
 
+/** How freely computer players pay for upgrades. */
+export interface UpgradePolicy {
+  /** What a player with `cities` cities keeps after paying. */
+  reserve: (cities: number) => number;
+  /** The most units one pays to upgrade in a turn. */
+  aTurn: number;
+}
+
 /**
- * At the end of each of its turns, a computer player pays to upgrade up to `AI_UPGRADES_A_TURN` of its units standing
+ * At the end of each of its turns, a computer player pays to upgrade up to its policy's `aTurn` of its units standing
  *  in its cities, the strongest defenders first, while it has the price and its reserve more in gold
- *  (`aiUpgradeReserve`, the spending reserve). Neither this nor simple-ai-client's `SpendTreasury` has a `Priority`,
+ *  (the policy's `reserve`). Neither this nor simple-ai-client's `SpendTreasury` has a `Priority`,
  *  so they run in the order they were registered, and the add-on's strategies are registered after the rules': this
  *  comes after `SpendTreasury`, which finishes what the player's cities are building with whatever is over the same
  *  reserve, so an upgrade is bought only with what that left, and never instead of a city's purchase. The harness
@@ -33,6 +40,7 @@ export const upgradeFor = (unit: Unit): UpgradeUnit | null =>
  */
 export class UpgradeUnits extends Strategy {
   private _cities: CityRegistry;
+  private _policy: UpgradePolicy;
   private _treasuries: PlayerTreasuryRegistry;
   private _units: UnitRegistry;
 
@@ -40,11 +48,13 @@ export class UpgradeUnits extends Strategy {
     ruleRegistry: RuleRegistry,
     cities: CityRegistry,
     units: UnitRegistry,
-    treasuries: PlayerTreasuryRegistry
+    treasuries: PlayerTreasuryRegistry,
+    policy: UpgradePolicy
   ) {
     super(ruleRegistry);
 
     this._cities = cities;
+    this._policy = policy;
     this._treasuries = treasuries;
     this._units = units;
   }
@@ -66,7 +76,7 @@ export class UpgradeUnits extends Strategy {
     }
 
     const cities = this._cities.getByPlayer(player),
-      reserve = aiUpgradeReserve(cities.length),
+      reserve = this._policy.reserve(cities.length),
       candidates = cities
         .flatMap((city) => this._units.getByTile(city.tile()))
         .filter((unit: Unit): boolean => unit.player() === player)
@@ -78,7 +88,7 @@ export class UpgradeUnits extends Strategy {
     let upgraded = 0;
 
     for (const unit of candidates) {
-      if (upgraded >= AI_UPGRADES_A_TURN) {
+      if (upgraded >= this._policy.aTurn) {
         break;
       }
 

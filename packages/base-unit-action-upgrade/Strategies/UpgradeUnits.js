@@ -4,13 +4,12 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UpgradeUnits = exports.upgradeFor = void 0;
-const numbers_1 = require("../numbers");
 const AfterTurn_1 = __importDefault(require("@civ-clone/core-strategy-ai-client/PlayerActions/AfterTurn"));
 const Strategy_1 = __importDefault(require("@civ-clone/core-strategy/Strategy"));
-const UpgradeUnit_1 = __importDefault(require("@civ-clone/base-unit-action-upgrade/UpgradeUnit"));
-const CanUpgradeHere_1 = require("@civ-clone/base-unit-action-upgrade/Rules/CanUpgradeHere");
+const UpgradeUnit_1 = __importDefault(require("../UpgradeUnit"));
+const CanUpgradeHere_1 = require("../Rules/CanUpgradeHere");
 const gold_1 = require("../lib/gold");
-const UpgradeCost_1 = require("@civ-clone/base-unit-action-upgrade/Rules/UpgradeCost");
+const UpgradeCost_1 = require("../Rules/UpgradeCost");
 const upgradeTargets_1 = require("@civ-clone/base-unit-upgrade/lib/upgradeTargets");
 /** The upgrade `unit` is offered where it stands, or `null`. */
 const upgradeFor = (unit) => {
@@ -21,18 +20,19 @@ const upgradeFor = (unit) => {
 };
 exports.upgradeFor = upgradeFor;
 /**
- * At the end of each of its turns, a computer player pays to upgrade up to `AI_UPGRADES_A_TURN` of its units standing
+ * At the end of each of its turns, a computer player pays to upgrade up to its policy's `aTurn` of its units standing
  *  in its cities, the strongest defenders first, while it has the price and its reserve more in gold
- *  (`aiUpgradeReserve`, the spending reserve). Neither this nor simple-ai-client's `SpendTreasury` has a `Priority`,
+ *  (the policy's `reserve`). Neither this nor simple-ai-client's `SpendTreasury` has a `Priority`,
  *  so they run in the order they were registered, and the add-on's strategies are registered after the rules': this
  *  comes after `SpendTreasury`, which finishes what the player's cities are building with whatever is over the same
  *  reserve, so an upgrade is bought only with what that left, and never instead of a city's purchase. The harness
  *  checks that order in each set. An upgrade ends the unit's turn, which at its end loses it nothing.
  */
 class UpgradeUnits extends Strategy_1.default {
-    constructor(ruleRegistry, cities, units, treasuries) {
+    constructor(ruleRegistry, cities, units, treasuries, policy) {
         super(ruleRegistry);
         this._cities = cities;
+        this._policy = policy;
         this._treasuries = treasuries;
         this._units = units;
     }
@@ -47,13 +47,13 @@ class UpgradeUnits extends Strategy_1.default {
         if (treasury === null) {
             return false;
         }
-        const cities = this._cities.getByPlayer(player), reserve = (0, numbers_1.aiUpgradeReserve)(cities.length), candidates = cities
+        const cities = this._cities.getByPlayer(player), reserve = this._policy.reserve(cities.length), candidates = cities
             .flatMap((city) => this._units.getByTile(city.tile()))
             .filter((unit) => unit.player() === player)
             .sort((a, b) => b.defence().value() - a.defence().value());
         let upgraded = 0;
         for (const unit of candidates) {
-            if (upgraded >= numbers_1.AI_UPGRADES_A_TURN) {
+            if (upgraded >= this._policy.aTurn) {
                 break;
             }
             const Target = (0, upgradeTargets_1.upgradeTargetOf)(unit, this.ruleRegistry()), Type = unit.sourceClass();

@@ -11,5 +11,9 @@ registers what it does.
 - `Rules/CanUpgradeHere`: `(unit, tile) => boolean`; `canUpgradeHere(unit, tile, ruleRegistry)` is true when some rule
   says so and none says not.
 - `Rules/BuyUpgrade`: what paying does.
+- `lib/paidUpgrades`: `paidUpgradeRules(prefix, game)`, the rules that offer the action, take the gold and end the unit's
+  turn, for whoever wants them, with ids that start with `prefix`. The rule set or add-on adds what upgrading costs and
+  where it can be done.
+- `Strategies/UpgradeUnits`: computer players paying for upgrades, as freely as the policy it is given says.
 
 Which type a unit becomes is base-unit-upgrade's `UpgradeTarget` rules, and upgrading it is its `upgradeUnit`.

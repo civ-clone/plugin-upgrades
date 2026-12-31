@@ -5,13 +5,20 @@ import { RuleRegistry } from '@civ-clone/core-rule/RuleRegistry';
 import Strategy from '@civ-clone/core-strategy/Strategy';
 import Unit from '@civ-clone/core-unit/Unit';
 import { UnitRegistry } from '@civ-clone/core-unit/UnitRegistry';
-import UpgradeUnit from '@civ-clone/base-unit-action-upgrade/UpgradeUnit';
+import UpgradeUnit from '../UpgradeUnit';
 /** The upgrade `unit` is offered where it stands, or `null`. */
 export declare const upgradeFor: (unit: Unit) => UpgradeUnit | null;
+/** How freely computer players pay for upgrades. */
+export interface UpgradePolicy {
+  /** What a player with `cities` cities keeps after paying. */
+  reserve: (cities: number) => number;
+  /** The most units one pays to upgrade in a turn. */
+  aTurn: number;
+}
 /**
- * At the end of each of its turns, a computer player pays to upgrade up to `AI_UPGRADES_A_TURN` of its units standing
+ * At the end of each of its turns, a computer player pays to upgrade up to its policy's `aTurn` of its units standing
  *  in its cities, the strongest defenders first, while it has the price and its reserve more in gold
- *  (`aiUpgradeReserve`, the spending reserve). Neither this nor simple-ai-client's `SpendTreasury` has a `Priority`,
+ *  (the policy's `reserve`). Neither this nor simple-ai-client's `SpendTreasury` has a `Priority`,
  *  so they run in the order they were registered, and the add-on's strategies are registered after the rules': this
  *  comes after `SpendTreasury`, which finishes what the player's cities are building with whatever is over the same
  *  reserve, so an upgrade is bought only with what that left, and never instead of a city's purchase. The harness
@@ -19,13 +26,15 @@ export declare const upgradeFor: (unit: Unit) => UpgradeUnit | null;
  */
 export declare class UpgradeUnits extends Strategy {
   private _cities;
+  private _policy;
   private _treasuries;
   private _units;
   constructor(
     ruleRegistry: RuleRegistry,
     cities: CityRegistry,
     units: UnitRegistry,
-    treasuries: PlayerTreasuryRegistry
+    treasuries: PlayerTreasuryRegistry,
+    policy: UpgradePolicy
   );
   handles(action: PlayerAction): boolean;
   attempt(action: PlayerAction): boolean;

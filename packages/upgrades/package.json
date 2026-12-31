@@ -1,6 +1,6 @@
 {
   "name": "@civ-clone/upgrades",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Upgrades for any civ-clone game, ticked in New Game's Rules section: pay gold to make a unit its newer type in your own territory (or in or beside one of your cities), keeping its veteran status and ending its turn; computer players do it too. Leonardo's Workshop comes with it.",
   "main": "index.js",
   "repository": "git@github.com:civ-clone/plugin-upgrades.git",
@@ -21,7 +21,7 @@
   },
   "peerDependencies": {
     "@civ-clone/base-city-yield-gold": "^0.1.1",
-    "@civ-clone/base-unit-action-upgrade": "^0.1.0",
+    "@civ-clone/base-unit-action-upgrade": "^0.1.1",
     "@civ-clone/base-unit-upgrade": "^0.2.2",
     "@civ-clone/core-city": "^0.1.28",
     "@civ-clone/core-city-build": "^0.1.27",
