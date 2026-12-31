@@ -41,10 +41,10 @@ The paths, by set:
 
 | Package                               | What it is                                                                                     |
 | ------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `@civ-clone/base-unit-action-upgrade` | The Upgrade action, and the rules that price it, say where it can be bought and buy it.        |
+| `@civ-clone/base-unit-action-upgrade` | The Upgrade action, the rules it asks, and how it is paid for, by computer players too.        |
 | `@civ-clone/base-leonardos-workshop`  | Leonardo's Workshop's rules, placed among a set's own as the set asks.                         |
 | `@civ-clone/leonardos-workshop`       | Leonardo's Workshop in a game: a core plugin of the Civ2 sets, and a part of the add-on.       |
-| `@civ-clone/upgrades`                 | The add-on: what an upgrade costs, where it can be bought, and the computer players' AI.       |
+| `@civ-clone/upgrades`                 | The add-on: what an upgrade costs, where it can be bought, and how freely computer players do. |
 | `@civ-clone/upgrades-civ1`            | Civ1's paths, in a game with the add-on and Civ1's units.                                      |
 | `@civ-clone/upgrades-civ2`            | What Civ2's units upgrade to, for the Civilopedia, in a game with the add-on and Civ2's units. |
 | `@civ-clone/ui-upgrades`              | What the renderer shows of it: the Upgrade order (U) with its price, the window asking before  |

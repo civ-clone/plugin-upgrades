@@ -17,12 +17,12 @@ export interface UpgradePolicy {
 }
 /**
  * At the end of each of its turns, a computer player pays to upgrade up to its policy's `aTurn` of its units standing
- *  in its cities, the strongest defenders first, while it has the price and its reserve more in gold
- *  (the policy's `reserve`). Neither this nor simple-ai-client's `SpendTreasury` has a `Priority`,
- *  so they run in the order they were registered, and the add-on's strategies are registered after the rules': this
- *  comes after `SpendTreasury`, which finishes what the player's cities are building with whatever is over the same
- *  reserve, so an upgrade is bought only with what that left, and never instead of a city's purchase. The harness
- *  checks that order in each set. An upgrade ends the unit's turn, which at its end loses it nothing.
+ *  in its cities, the strongest defenders first, while it has the price and its policy's `reserve` more in gold. Neither
+ *  this nor simple-ai-client's `SpendTreasury` has a `Priority`, so they run in the order they were registered: whoever
+ *  registers this does it after `SpendTreasury`, which finishes what the player's cities are building with whatever is
+ *  over its own reserve. With the same reserve, an upgrade is then bought only with what that left, and never instead of
+ *  a city's purchase. The Upgrades add-on's strategies are registered after the rules', and its harness checks the order
+ *  in each set. An upgrade ends the unit's turn, which at its end loses it nothing.
  */
 export declare class UpgradeUnits extends Strategy {
   private _cities;
