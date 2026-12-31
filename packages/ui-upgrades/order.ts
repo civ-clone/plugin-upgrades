@@ -89,6 +89,7 @@ const upgradeIcon: UnitActionIcon = ({ action, unit }) => [
 /**
  * The Upgrade order: U upgrades the active unit, after saying what it costs, and its button shows the unit it would
  *  become. For a game whose rules offer `UpgradeUnit`, the add-on's or its own; `translations/en` has its words.
+ *  Only one part of a game's page may register it, so a game with upgrades of its own can't have the add-on too.
  */
 export const upgradeOrder = (scope: GameScope): void => {
   scope.register(unitActionKeys, 'UpgradeUnit', { key: 'U' });
