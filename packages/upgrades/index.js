@@ -16,8 +16,8 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
 Object.defineProperty(exports, "__esModule", { value: true });
 __exportStar(require("./numbers"), exports);
 __exportStar(require("./lib/cost"), exports);
-__exportStar(require("./lib/gold"), exports);
+__exportStar(require("@civ-clone/base-unit-action-upgrade/lib/gold"), exports);
 __exportStar(require("./lib/pathTargets"), exports);
 __exportStar(require("./registerRules"), exports);
-__exportStar(require("./Strategies/UpgradeUnits"), exports);
+__exportStar(require("@civ-clone/base-unit-action-upgrade/Strategies/UpgradeUnits"), exports);
 //# sourceMappingURL=index.js.map

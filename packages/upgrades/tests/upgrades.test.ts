@@ -34,7 +34,7 @@ import PlayerResearch from '@civ-clone/core-science/PlayerResearch';
 import PlayerTreasury from '@civ-clone/core-treasury/PlayerTreasury';
 import Unit from '@civ-clone/core-unit/Unit';
 import UpgradeUnit from '@civ-clone/base-unit-action-upgrade/UpgradeUnit';
-import UpgradeUnits from '../Strategies/UpgradeUnits';
+import UpgradeUnits from '@civ-clone/base-unit-action-upgrade/Strategies/UpgradeUnits';
 import Veteran from '@civ-clone/base-unit-improvement-veteran/UnitImprovements/Veteran';
 import World from '@civ-clone/core-world/World';
 import buildCost from '@civ-clone/civ1-unit/Rules/City/buildCost';
