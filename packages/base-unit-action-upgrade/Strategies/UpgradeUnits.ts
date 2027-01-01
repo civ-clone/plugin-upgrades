@@ -13,13 +13,18 @@ import { goldOf } from '../lib/gold';
 import { upgradeCost } from '../Rules/UpgradeCost';
 import { upgradeTargetOf } from '@civ-clone/base-unit-upgrade/lib/upgradeTargets';
 
-/** The upgrade `unit` is offered where it stands, or `null`. */
-export const upgradeFor = (unit: Unit): UpgradeUnit | null =>
+/** The upgrade `unit` is offered where it stands, or `null`: to `Target`, of several, where that's given. */
+export const upgradeFor = (
+  unit: Unit,
+  Target?: typeof Unit
+): UpgradeUnit | null =>
   (unit
     .actions(unit.tile())
-    .find((action): boolean => action instanceof UpgradeUnit) as
-    | UpgradeUnit
-    | undefined) ?? null;
+    .find(
+      (action): boolean =>
+        action instanceof UpgradeUnit &&
+        (Target === undefined || action.target() === Target)
+    ) as UpgradeUnit | undefined) ?? null;
 
 /** How freely computer players pay for upgrades. */
 export interface UpgradePolicy {
@@ -111,7 +116,7 @@ export class UpgradeUnits extends Strategy {
         continue;
       }
 
-      const upgrade = upgradeFor(unit);
+      const upgrade = upgradeFor(unit, Target);
 
       if (upgrade === null) {
         continue;

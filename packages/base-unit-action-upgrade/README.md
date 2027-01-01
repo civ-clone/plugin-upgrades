@@ -14,6 +14,7 @@ registers what it does.
 - `lib/paidUpgrades`: `paidUpgradeRules(prefix, game)`, the rules that offer the action, take the gold and end the unit's
   turn, for whoever wants them, with ids that start with `prefix`. The rule set or add-on adds what upgrading costs and
   where it can be done, and calls base-unit-upgrade's `registerUpgradedEmit`, without which no client hears of an upgrade.
+  Where a unit has several types to choose from, `choices` says which, and each is an action of its own.
 - `Strategies/UpgradeUnits`: computer players paying for upgrades, as freely as the policy it is given says. Register it after
   simple-ai-client's `SpendTreasury`, so that cities' purchases come first.
 

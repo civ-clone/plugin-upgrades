@@ -11,12 +11,13 @@ const CanUpgradeHere_1 = require("../Rules/CanUpgradeHere");
 const gold_1 = require("../lib/gold");
 const UpgradeCost_1 = require("../Rules/UpgradeCost");
 const upgradeTargets_1 = require("@civ-clone/base-unit-upgrade/lib/upgradeTargets");
-/** The upgrade `unit` is offered where it stands, or `null`. */
-const upgradeFor = (unit) => {
+/** The upgrade `unit` is offered where it stands, or `null`: to `Target`, of several, where that's given. */
+const upgradeFor = (unit, Target) => {
     var _a;
     return (_a = unit
         .actions(unit.tile())
-        .find((action) => action instanceof UpgradeUnit_1.default)) !== null && _a !== void 0 ? _a : null;
+        .find((action) => action instanceof UpgradeUnit_1.default &&
+        (Target === undefined || action.target() === Target))) !== null && _a !== void 0 ? _a : null;
 };
 exports.upgradeFor = upgradeFor;
 /**
@@ -68,7 +69,7 @@ class UpgradeUnits extends Strategy_1.default {
             if (cost === null || treasury.value() < cost + reserve) {
                 continue;
             }
-            const upgrade = (0, exports.upgradeFor)(unit);
+            const upgrade = (0, exports.upgradeFor)(unit, Target);
             if (upgrade === null) {
                 continue;
             }
