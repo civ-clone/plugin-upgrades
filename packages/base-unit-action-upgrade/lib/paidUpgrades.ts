@@ -10,7 +10,7 @@ import Game from '@civ-clone/core-game/Game';
 import High from '@civ-clone/core-rule/Priorities/High';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
-import UpgradeUnit from '../UpgradeUnit';
+import UpgradeUnit, { UpgradeChoice } from '../UpgradeUnit';
 import Upgraded from '@civ-clone/base-unit-upgrade/lib/Rules/Upgraded';
 import { UpgradeCause } from '@civ-clone/base-unit-upgrade/lib/UpgradeCause';
 import { canUpgradeHere } from '../Rules/CanUpgradeHere';
@@ -47,9 +47,9 @@ export const paidUpgradeOf = (
   return cost === null ? null : { Target, cost };
 };
 
-/** For rules where a unit has more than one type to choose from, each an upgrade of its own on offer. */
+/** For rules where a unit has more than one type to choose from, all offered in one action. */
 export interface UpgradeChoices {
-  /** Every type a unit may ever be upgraded to. An action is offered for each that it can be now. */
+  /** Every type a unit may ever be upgraded to, in the order they're offered. */
   Targets: readonly UnitType[];
   /** Whether `unit` can become `Target` now, whatever that costs. */
   canBecome: (unit: Unit, Target: UnitType) => boolean;
@@ -61,8 +61,8 @@ export interface UpgradeChoices {
  *  add-on's own `UpgradeTarget`, `UpgradeCost` and `CanUpgradeHere` rules, and so is announcing it
  *  (`registerUpgradedEmit`).
  *
- * With `choices`, the player is offered each of those in place of the `UpgradeTarget` rules' one answer, which is then
- *  only what a computer player goes for, and should be one of them.
+ * With `choices`, the action has all of those that are open to the unit (`UpgradeUnit#choices`), and one of them is for
+ *  when none is chosen: the `UpgradeTarget` rules' answer, or the first should that be none of them.
  */
 export const paidUpgradeRules = (
   prefix: string,
@@ -84,42 +84,43 @@ export const paidUpgradeRules = (
         ? upgradeCost(unit, Target, game.rules)
         : null;
     },
-    offer = (
-      id: string,
-      upgradeOf: (unit: Unit) => { Target: UnitType; cost: number } | null
-    ): UnitActionRule =>
-      new UnitActionRule(
-        id,
-        hasMovesLeft,
-        isCurrentTile,
-        new Criterion((unit: Unit): boolean => !game.transports.hasUnit(unit)),
-        new Criterion(
-          (unit: Unit, to: Tile): boolean =>
-            upgradeOf(unit) !== null && canUpgradeHere(unit, to, game.rules)
-        ),
-        new Effect((unit: Unit, to: Tile, from: Tile): UpgradeUnit => {
-          const { Target, cost } = upgradeOf(unit)!;
+    openTo = (unit: Unit): UpgradeChoice[] =>
+      (choices?.Targets ?? []).flatMap((Target): UpgradeChoice[] => {
+        const cost = costOf(unit, Target);
 
-          return new UpgradeUnit(from, to, unit, Target, cost, game.rules);
-        })
-      );
+        return cost === null ? [] : [{ target: Target, cost }];
+      });
 
   return [
     // Upgrading a unit for gold, where it stands, offered while it has moves left and isn't aboard a ship, and even
     //  when its player can't pay: a client says what it costs, and why it can't be done.
-    ...(choices === undefined
-      ? [
-          offer(`${prefix}:unit/action/upgrade`, (unit) =>
-            paidUpgradeOf(game, unit)
-          ),
-        ]
-      : choices.Targets.map((Target) =>
-          offer(`${prefix}:unit/action/upgrade/${Target.name}`, (unit) => {
-            const cost = costOf(unit, Target);
+    new UnitActionRule(
+      `${prefix}:unit/action/upgrade`,
+      hasMovesLeft,
+      isCurrentTile,
+      new Criterion((unit: Unit): boolean => !game.transports.hasUnit(unit)),
+      new Criterion(
+        (unit: Unit, to: Tile): boolean =>
+          canUpgradeHere(unit, to, game.rules) &&
+          (choices === undefined
+            ? paidUpgradeOf(game, unit) !== null
+            : choices.Targets.some((Target) => costOf(unit, Target) !== null))
+      ),
+      new Effect((unit: Unit, to: Tile, from: Tile): UpgradeUnit => {
+        if (choices === undefined) {
+          const { Target, cost } = paidUpgradeOf(game, unit)!;
 
-            return cost === null ? null : { Target, cost };
-          })
-        )),
+          return new UpgradeUnit(from, to, unit, Target, cost, game.rules);
+        }
+
+        const open = openTo(unit),
+          Usual = upgradeTargetOf(unit, game.rules),
+          { target, cost } =
+            open.find(({ target }) => target === Usual) ?? open[0];
+
+        return new UpgradeUnit(from, to, unit, target, cost, game.rules, open);
+      })
+    ),
     // Paying: only for an upgrade on offer now, at its price, from gold the player has, for a unit with moves left that
     //  isn't aboard a ship, where it may be bought.
     new BuyUpgrade(

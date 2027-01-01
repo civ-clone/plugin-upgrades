@@ -2,6 +2,7 @@ import {
   Musketman,
   Spearman,
   Swordman,
+  Trireme,
   Warrior,
 } from '@civ-clone/civ1-unit/Units';
 import BuyUpgrade from '@civ-clone/base-unit-action-upgrade/Rules/BuyUpgrade';
@@ -13,6 +14,7 @@ import Gold from '@civ-clone/base-city-yield-gold/Gold';
 import { Grassland } from '@civ-clone/civ1-world/Terrains';
 import Player from '@civ-clone/core-player/Player';
 import PlayerTreasury from '@civ-clone/core-treasury/PlayerTreasury';
+import TransportManifest from '@civ-clone/core-unit-transport/TransportManifest';
 import Unit from '@civ-clone/core-unit/Unit';
 import UpgradeAllowed from '@civ-clone/base-unit-upgrade/lib/Rules/UpgradeAllowed';
 import UpgradeCost from '@civ-clone/base-unit-action-upgrade/Rules/UpgradeCost';
@@ -21,7 +23,6 @@ import UpgradeUnit from '@civ-clone/base-unit-action-upgrade/UpgradeUnit';
 import World from '@civ-clone/core-world/World';
 import { expect } from 'chai';
 import { paidUpgradeRules } from '@civ-clone/base-unit-action-upgrade/lib/paidUpgrades';
-import { upgradeFor } from '@civ-clone/base-unit-action-upgrade/Strategies/UpgradeUnits';
 
 const setUp = async () => {
   const game = new Game(),
@@ -58,25 +59,34 @@ const setUp = async () => {
     game,
     treasury,
     warrior,
-    offers: (): [string, number][] =>
+    offer: (): UpgradeUnit | undefined =>
       warrior
         .actions()
-        .filter(
-          (action): action is UpgradeUnit & typeof action =>
-            action instanceof UpgradeUnit
-        )
-        .map((action) => [action.target().name, action.cost()]),
+        .find((action) => action instanceof UpgradeUnit) as unknown as
+        | UpgradeUnit
+        | undefined,
   };
 };
 
-describe('a choice of upgrades', (): void => {
-  it('offers each type the unit can become, and not its own', async (): Promise<void> => {
-    const { game, offers, warrior } = await setUp();
+const named = (action?: UpgradeUnit): [string, number][] =>
+  (action?.choices() ?? []).map(({ target, cost }) => [target.name, cost]);
 
-    expect(offers()).to.eql([
+describe('a choice of upgrades', (): void => {
+  it('offers each type the unit can become, but not its own, in one action', async (): Promise<void> => {
+    const { game, offer, warrior } = await setUp();
+
+    expect(named(offer())).to.eql([
       ['Spearman', 30],
       ['Swordman', 40],
     ]);
+    // Which it is if nobody says: what the rules go for.
+    expect(offer()!.target()).to.equal(Swordman);
+    expect(
+      warrior.actions().filter((action) => action instanceof UpgradeUnit).length
+    ).to.equal(1);
+    expect(named(offer()!.forUnit(warrior) as unknown as UpgradeUnit)).to.eql(
+      named(offer())
+    );
 
     game.rules.register(
       new UpgradeAllowed(
@@ -84,14 +94,56 @@ describe('a choice of upgrades', (): void => {
         new Effect((unit: Unit, Target: typeof Unit) => Target !== Swordman)
       )
     );
-    expect(offers()).to.eql([['Spearman', 30]]);
+    expect(named(offer())).to.eql([['Spearman', 30]]);
+    expect(offer()!.target()).to.equal(Spearman);
 
     warrior.moves().set(0);
-    expect(offers()).to.eql([]);
+    expect(offer()).to.equal(undefined);
   });
 
-  it('takes the price of the one chosen, and refuses any that isn’t open', async (): Promise<void> => {
-    const { game, treasury, warrior } = await setUp(),
+  it('isn’t offered where it can’t be done, or aboard a ship', async (): Promise<void> => {
+    const { game, offer, warrior } = await setUp(),
+      manifest = new TransportManifest(
+        new Trireme(
+          null,
+          warrior.player(),
+          warrior.tile(),
+          game.rules
+        ) as never,
+        warrior,
+        warrior.tile()
+      );
+
+    game.transports.register(manifest);
+    expect(offer()).to.equal(undefined);
+    game.transports.unregister(manifest);
+    expect(offer()).not.to.equal(undefined);
+
+    game.rules.register(
+      new CanUpgradeHere('test:nowhere', new Effect(() => false))
+    );
+    expect(offer()).to.equal(undefined);
+  });
+
+  it('buys the one chosen, by its type or its name, at its price', async (): Promise<void> => {
+    for (const choice of [Spearman, 'Spearman']) {
+      const { offer, treasury, warrior } = await setUp();
+
+      offer()!.perform(choice);
+      expect(warrior.sourceClass()).to.equal(Spearman);
+      expect(treasury.value()).to.equal(70);
+      expect(warrior.moves().value()).to.equal(0);
+    }
+
+    const { offer, treasury, warrior } = await setUp();
+
+    offer()!.perform();
+    expect(warrior.sourceClass()).to.equal(Swordman);
+    expect(treasury.value()).to.equal(60);
+  });
+
+  it('buys nothing that isn’t open, or that can’t be paid for', async (): Promise<void> => {
+    const { game, offer, treasury, warrior } = await setUp(),
       buy = (Target: typeof Unit, cost: number): void =>
         void game.rules.process(
           BuyUpgrade,
@@ -101,22 +153,30 @@ describe('a choice of upgrades', (): void => {
           null as unknown as UpgradeUnit
         );
 
+    offer()!.perform(Musketman);
+    offer()!.perform('Warrior');
     buy(Musketman, 40);
     buy(Spearman, 40);
     buy(Warrior, 40);
+    treasury.set(29);
+    offer()!.perform(Spearman);
     expect(warrior.sourceClass()).to.equal(Warrior);
-    expect(treasury.value()).to.equal(100);
-
-    buy(Spearman, 30);
-    expect(warrior.sourceClass()).to.equal(Spearman);
-    expect(treasury.value()).to.equal(70);
+    expect(treasury.value()).to.equal(29);
   });
 
-  it('gives a computer player the one it’s going for', async (): Promise<void> => {
-    const { warrior } = await setUp();
+  it('tells a client what there is to choose from, where there’s a choice', async (): Promise<void> => {
+    const { game, offer, warrior } = await setUp(),
+      alone = new UpgradeUnit(
+        warrior.tile(),
+        warrior.tile(),
+        warrior,
+        Spearman,
+        30,
+        game.rules
+      );
 
-    expect(upgradeFor(warrior, Swordman)!.cost()).to.equal(40);
-    expect(upgradeFor(warrior, Musketman)).to.equal(null);
-    expect(upgradeFor(warrior)!.target()).to.equal(Spearman);
+    expect(offer()!.keys()).to.include('choices');
+    expect(JSON.stringify(offer()!.toPlainObject())).to.contain('Swordman');
+    expect(alone.keys()).not.to.include('choices');
   });
 });

@@ -6,11 +6,8 @@ import Strategy from '@civ-clone/core-strategy/Strategy';
 import Unit from '@civ-clone/core-unit/Unit';
 import { UnitRegistry } from '@civ-clone/core-unit/UnitRegistry';
 import UpgradeUnit from '../UpgradeUnit';
-/** The upgrade `unit` is offered where it stands, or `null`: to `Target`, of several, where that's given. */
-export declare const upgradeFor: (
-  unit: Unit,
-  Target?: typeof Unit
-) => UpgradeUnit | null;
+/** The upgrade `unit` is offered where it stands, or `null`. */
+export declare const upgradeFor: (unit: Unit) => UpgradeUnit | null;
 /** How freely computer players pay for upgrades. */
 export interface UpgradePolicy {
   /** What a player with `cities` cities keeps after paying. */

@@ -20,9 +20,9 @@ export declare const paidUpgradeOf: (
   Target: UnitType;
   cost: number;
 } | null;
-/** For rules where a unit has more than one type to choose from, each an upgrade of its own on offer. */
+/** For rules where a unit has more than one type to choose from, all offered in one action. */
 export interface UpgradeChoices {
-  /** Every type a unit may ever be upgraded to. An action is offered for each that it can be now. */
+  /** Every type a unit may ever be upgraded to, in the order they're offered. */
   Targets: readonly UnitType[];
   /** Whether `unit` can become `Target` now, whatever that costs. */
   canBecome: (unit: Unit, Target: UnitType) => boolean;
@@ -33,8 +33,8 @@ export interface UpgradeChoices {
  *  add-on's own `UpgradeTarget`, `UpgradeCost` and `CanUpgradeHere` rules, and so is announcing it
  *  (`registerUpgradedEmit`).
  *
- * With `choices`, the player is offered each of those in place of the `UpgradeTarget` rules' one answer, which is then
- *  only what a computer player goes for, and should be one of them.
+ * With `choices`, the action has all of those that are open to the unit (`UpgradeUnit#choices`), and one of them is for
+ *  when none is chosen: the `UpgradeTarget` rules' answer, or the first should that be none of them.
  */
 export declare const paidUpgradeRules: (
   prefix: string,

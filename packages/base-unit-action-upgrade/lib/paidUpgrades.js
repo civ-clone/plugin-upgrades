@@ -36,8 +36,8 @@ exports.paidUpgradeOf = paidUpgradeOf;
  *  add-on's own `UpgradeTarget`, `UpgradeCost` and `CanUpgradeHere` rules, and so is announcing it
  *  (`registerUpgradedEmit`).
  *
- * With `choices`, the player is offered each of those in place of the `UpgradeTarget` rules' one answer, which is then
- *  only what a computer player goes for, and should be one of them.
+ * With `choices`, the action has all of those that are open to the unit (`UpgradeUnit#choices`), and one of them is for
+ *  when none is chosen: the `UpgradeTarget` rules' answer, or the first should that be none of them.
  */
 const paidUpgradeRules = (prefix, game, choices) => {
     // What becoming `Target` costs `unit`, or `null` where that isn't open to it.
@@ -52,21 +52,28 @@ const paidUpgradeRules = (prefix, game, choices) => {
             (0, mayUpgrade_1.mayUpgrade)(unit, Target, game.rules)
             ? (0, UpgradeCost_1.upgradeCost)(unit, Target, game.rules)
             : null;
-    }, offer = (id, upgradeOf) => new Action_1.Action(id, Action_1.hasMovesLeft, Action_1.isCurrentTile, new Criterion_1.default((unit) => !game.transports.hasUnit(unit)), new Criterion_1.default((unit, to) => upgradeOf(unit) !== null && (0, CanUpgradeHere_1.canUpgradeHere)(unit, to, game.rules)), new Effect_1.default((unit, to, from) => {
-        const { Target, cost } = upgradeOf(unit);
-        return new UpgradeUnit_1.default(from, to, unit, Target, cost, game.rules);
-    }));
+    }, openTo = (unit) => {
+        var _a;
+        return ((_a = choices === null || choices === void 0 ? void 0 : choices.Targets) !== null && _a !== void 0 ? _a : []).flatMap((Target) => {
+            const cost = costOf(unit, Target);
+            return cost === null ? [] : [{ target: Target, cost }];
+        });
+    };
     return [
         // Upgrading a unit for gold, where it stands, offered while it has moves left and isn't aboard a ship, and even
         //  when its player can't pay: a client says what it costs, and why it can't be done.
-        ...(choices === undefined
-            ? [
-                offer(`${prefix}:unit/action/upgrade`, (unit) => (0, exports.paidUpgradeOf)(game, unit)),
-            ]
-            : choices.Targets.map((Target) => offer(`${prefix}:unit/action/upgrade/${Target.name}`, (unit) => {
-                const cost = costOf(unit, Target);
-                return cost === null ? null : { Target, cost };
-            }))),
+        new Action_1.Action(`${prefix}:unit/action/upgrade`, Action_1.hasMovesLeft, Action_1.isCurrentTile, new Criterion_1.default((unit) => !game.transports.hasUnit(unit)), new Criterion_1.default((unit, to) => (0, CanUpgradeHere_1.canUpgradeHere)(unit, to, game.rules) &&
+            (choices === undefined
+                ? (0, exports.paidUpgradeOf)(game, unit) !== null
+                : choices.Targets.some((Target) => costOf(unit, Target) !== null))), new Effect_1.default((unit, to, from) => {
+            var _a;
+            if (choices === undefined) {
+                const { Target, cost } = (0, exports.paidUpgradeOf)(game, unit);
+                return new UpgradeUnit_1.default(from, to, unit, Target, cost, game.rules);
+            }
+            const open = openTo(unit), Usual = (0, upgradeTargets_1.upgradeTargetOf)(unit, game.rules), { target, cost } = (_a = open.find(({ target }) => target === Usual)) !== null && _a !== void 0 ? _a : open[0];
+            return new UpgradeUnit_1.default(from, to, unit, target, cost, game.rules, open);
+        })),
         // Paying: only for an upgrade on offer now, at its price, from gold the player has, for a unit with moves left that
         //  isn't aboard a ship, where it may be bought.
         new BuyUpgrade_1.default(`${prefix}:unit/buy-upgrade`, new Effect_1.default((unit, Target, cost) => {
