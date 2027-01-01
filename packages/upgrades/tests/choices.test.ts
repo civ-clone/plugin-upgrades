@@ -5,8 +5,10 @@ import {
   Trireme,
   Warrior,
 } from '@civ-clone/civ1-unit/Units';
+import AfterTurn from '@civ-clone/core-strategy-ai-client/PlayerActions/AfterTurn';
 import BuyUpgrade from '@civ-clone/base-unit-action-upgrade/Rules/BuyUpgrade';
 import CanUpgradeHere from '@civ-clone/base-unit-action-upgrade/Rules/CanUpgradeHere';
+import City from '@civ-clone/core-city/City';
 import Effect from '@civ-clone/core-rule/Effect';
 import FillGenerator from '@civ-clone/simple-world-generator/tests/lib/FillGenerator';
 import { Game } from '@civ-clone/core-game';
@@ -20,11 +22,12 @@ import UpgradeAllowed from '@civ-clone/base-unit-upgrade/lib/Rules/UpgradeAllowe
 import UpgradeCost from '@civ-clone/base-unit-action-upgrade/Rules/UpgradeCost';
 import UpgradeTarget from '@civ-clone/base-unit-upgrade/lib/Rules/UpgradeTarget';
 import UpgradeUnit from '@civ-clone/base-unit-action-upgrade/UpgradeUnit';
+import UpgradeUnits from '@civ-clone/base-unit-action-upgrade/Strategies/UpgradeUnits';
 import World from '@civ-clone/core-world/World';
 import { expect } from 'chai';
 import { paidUpgradeRules } from '@civ-clone/base-unit-action-upgrade/lib/paidUpgrades';
 
-const setUp = async () => {
+const setUp = async (...closed: (typeof Unit)[]) => {
   const game = new Game(),
     world = await new World(
       new FillGenerator(5, 5, Grassland),
@@ -43,7 +46,8 @@ const setUp = async () => {
   game.rules.register(
     ...paidUpgradeRules('test', game, {
       Targets: [Spearman, Swordman, Musketman, Warrior],
-      canBecome: (unit: Unit, Target: typeof Unit) => Target !== Musketman,
+      canBecome: (unit: Unit, Target: typeof Unit) =>
+        ![Musketman, ...closed].includes(Target),
     }),
     new CanUpgradeHere('test:here', new Effect(() => true)),
     new UpgradeCost(
@@ -178,5 +182,49 @@ describe('a choice of upgrades', (): void => {
     expect(offer()!.keys()).to.include('choices');
     expect(JSON.stringify(offer()!.toPlainObject())).to.contain('Swordman');
     expect(alone.keys()).not.to.include('choices');
+  });
+
+  const computer = async (...closed: (typeof Unit)[]) => {
+    const { game, treasury, warrior } = await setUp(...closed),
+      player = warrior.player(),
+      strategy = new UpgradeUnits(
+        game.rules,
+        game.cities,
+        game.units,
+        game.playerTreasuries,
+        { reserve: () => 50, aTurn: 2 }
+      ),
+      attempt = (): boolean => strategy.attempt(new AfterTurn(player, player));
+
+    game.cities.register(
+      Object.assign(Object.create(City.prototype), {
+        destroyed: () => false,
+        player: () => player,
+        tile: () => warrior.tile(),
+      }) as City
+    );
+
+    return { attempt, treasury, warrior };
+  };
+
+  it('has a computer player buy what it asked the price of', async (): Promise<void> => {
+    const { attempt, treasury, warrior } = await computer();
+
+    treasury.set(89);
+    expect(attempt()).to.equal(false);
+
+    treasury.set(90);
+    expect(attempt()).to.equal(true);
+    expect(warrior.sourceClass()).to.equal(Swordman);
+    expect(treasury.value()).to.equal(50);
+  });
+
+  it('has a computer player buy nothing else, where that isn’t open', async (): Promise<void> => {
+    const { attempt, treasury, warrior } = await computer(Swordman);
+
+    treasury.set(100);
+    expect(attempt()).to.equal(false);
+    expect(warrior.sourceClass()).to.equal(Warrior);
+    expect(treasury.value()).to.equal(100);
   });
 });

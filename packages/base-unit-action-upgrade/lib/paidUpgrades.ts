@@ -85,7 +85,7 @@ export const paidUpgradeRules = (
         : null;
     },
     openTo = (unit: Unit): UpgradeChoice[] =>
-      (choices?.Targets ?? []).flatMap((Target): UpgradeChoice[] => {
+      [...new Set(choices?.Targets)].flatMap((Target): UpgradeChoice[] => {
         const cost = costOf(unit, Target);
 
         return cost === null ? [] : [{ target: Target, cost }];

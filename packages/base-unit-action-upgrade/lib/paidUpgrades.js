@@ -52,13 +52,10 @@ const paidUpgradeRules = (prefix, game, choices) => {
             (0, mayUpgrade_1.mayUpgrade)(unit, Target, game.rules)
             ? (0, UpgradeCost_1.upgradeCost)(unit, Target, game.rules)
             : null;
-    }, openTo = (unit) => {
-        var _a;
-        return ((_a = choices === null || choices === void 0 ? void 0 : choices.Targets) !== null && _a !== void 0 ? _a : []).flatMap((Target) => {
-            const cost = costOf(unit, Target);
-            return cost === null ? [] : [{ target: Target, cost }];
-        });
-    };
+    }, openTo = (unit) => [...new Set(choices === null || choices === void 0 ? void 0 : choices.Targets)].flatMap((Target) => {
+        const cost = costOf(unit, Target);
+        return cost === null ? [] : [{ target: Target, cost }];
+    });
     return [
         // Upgrading a unit for gold, where it stands, offered while it has moves left and isn't aboard a ship, and even
         //  when its player can't pay: a client says what it costs, and why it can't be done.
