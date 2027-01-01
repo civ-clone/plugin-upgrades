@@ -69,10 +69,13 @@ class UpgradeUnits extends Strategy_1.default {
                 continue;
             }
             const upgrade = (0, exports.upgradeFor)(unit);
-            if (upgrade === null) {
+            // Where there's a choice, `Target` has to be one of them, as the price asked about was its.
+            if (upgrade === null ||
+                (upgrade.target() !== Target &&
+                    !upgrade.choices().some(({ target }) => target === Target))) {
                 continue;
             }
-            unit.action(upgrade);
+            unit.action(upgrade, ...(upgrade.target() === Target ? [] : [Target]));
             // Only an upgrade that went through counts towards the turn's.
             if (unit.sourceClass() !== Type) {
                 upgraded++;

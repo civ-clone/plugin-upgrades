@@ -1,6 +1,6 @@
 {
   "name": "@civ-clone/base-unit-action-upgrade",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "The UpgradeUnit action, a unit's player paying gold for it to become a newer type, and the rules that say what it costs, where it can be done and what paying does. A library: a rules package or add-on registers the rules.",
   "repository": "git@github.com:civ-clone/plugin-upgrades.git",
   "author": "dom111 <dom111@users.noreply.github.com>",
@@ -20,6 +20,7 @@
     "@civ-clone/base-city-yield-gold": "^0.1.1",
     "@civ-clone/base-unit-upgrade": "^0.2.2",
     "@civ-clone/core-city": "^0.1.28",
+    "@civ-clone/core-data-object": "^0.1.20",
     "@civ-clone/core-game": "^0.1.20",
     "@civ-clone/core-player": "^0.1.10",
     "@civ-clone/core-rule": "^0.1.11",

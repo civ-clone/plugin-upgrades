@@ -31,6 +31,7 @@
     "@civ-clone/civ2-world": "github:civ-clone/civ2-world#1a03707d8463e742873aa16d22f51264f0fa9050",
     "@civ-clone/core-city": "^0.1.28",
     "@civ-clone/core-city-build": "^0.1.28",
+    "@civ-clone/core-data-object": "^0.1.20",
     "@civ-clone/core-engine": "^0.1.6",
     "@civ-clone/core-game": "^0.1.20",
     "@civ-clone/core-player": "^0.1.10",
